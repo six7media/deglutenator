@@ -89,6 +89,7 @@ class Knowledge:
         ids = [rule.id for rule in self.rules]
         if len(ids) != len(set(ids)):
             raise ValueError("Two rules share an id")
+        self.style = (folder / "style.md").read_text("utf-8")
         self.checks = Checks.model_validate(yaml.safe_load((folder / "checks.yml").read_text("utf-8")))
 
     @staticmethod

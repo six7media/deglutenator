@@ -4,7 +4,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from deglutenfier.knowledge import Knowledge, Rule
+from deglutenator.knowledge import Knowledge, Rule
 
 from .conftest import ROOT, analysis
 

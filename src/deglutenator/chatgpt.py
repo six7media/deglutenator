@@ -106,7 +106,7 @@ class ChatGPT:
             "code_challenge": base64.urlsafe_b64encode(digest).rstrip(b"=").decode(),
         }
         if not known:
-            query["agent_name_hint"] = "The Deglutenfier"
+            query["agent_name_hint"] = "The Deglutenator"
         return f"{AUTHORIZE}?{urlencode(query)}"
 
     async def finish(self, address: str) -> None:

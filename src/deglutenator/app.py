@@ -59,14 +59,14 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         env = os.environ.get
-        techniques = env("DEGLUTENFIER_TECHNIQUES")
+        techniques = env("DEGLUTENATOR_TECHNIQUES")
         return cls(
-            data=Path(env("LINDBLUM_DATA") or env("DEGLUTENFIER_DATA") or "data"),
-            knowledge=Path(env("DEGLUTENFIER_KNOWLEDGE") or "knowledge"),
+            data=Path(env("LINDBLUM_DATA") or env("DEGLUTENATOR_DATA") or "data"),
+            knowledge=Path(env("DEGLUTENATOR_KNOWLEDGE") or "knowledge"),
             techniques=Path(techniques) if techniques else None,
-            allow_setup=env("DEGLUTENFIER_SETUP") == "1",
-            secure_cookie=env("DEGLUTENFIER_HTTP") != "1",
-            model=env("DEGLUTENFIER_MODEL", ""),
+            allow_setup=env("DEGLUTENATOR_SETUP") == "1",
+            secure_cookie=env("DEGLUTENATOR_HTTP") != "1",
+            model=env("DEGLUTENATOR_MODEL", ""),
         )
 
 
@@ -144,7 +144,7 @@ class Site:
         self.busy = asyncio.Semaphore(2)
         self.unlocking = asyncio.Lock()
         self.testing: asyncio.Task[None] | None = None
-        self.cookie = "__Host-deglutenfier" if settings.secure_cookie else "deglutenfier"
+        self.cookie = "__Host-deglutenator" if settings.secure_cookie else "deglutenator"
 
     # Helpers
 

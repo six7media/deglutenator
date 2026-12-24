@@ -1,5 +1,5 @@
 [project]
-name = "deglutenfier"
+name = "deglutenator"
 version = "0.1.0"
 description = "Turns any recipe into a gluten-free one that works, and a vegan one if you ask."
 readme = "README.md"
@@ -26,7 +26,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/deglutenfier"]
+packages = ["src/deglutenator"]
 
 [tool.ruff]
 line-length = 115

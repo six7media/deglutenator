@@ -15,8 +15,8 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from PIL import Image
 from starlette.testclient import TestClient
 
-from deglutenfier.app import Settings, create_app
-from deglutenfier.schemas import Transcript
+from deglutenator.app import Settings, create_app
+from deglutenator.schemas import Transcript
 
 from .conftest import ROOT, analysis, recipe
 
@@ -236,7 +236,7 @@ def test_an_expired_or_made_up_session_is_refused(site: TestClient) -> None:
     door = site.app.state.site.door  # type: ignore[attr-defined]
     door.sessions = dict.fromkeys(door.sessions, 0.0)
     assert "Your recipe" not in site.get("/").text
-    site.cookies.set("deglutenfier", "made-up")
+    site.cookies.set("deglutenator", "made-up")
     assert "Your recipe" not in site.get("/").text
 
 

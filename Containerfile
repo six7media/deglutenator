@@ -12,8 +12,8 @@ COPY --from=build /app/.venv .venv
 COPY knowledge knowledge
 RUN useradd --uid 10001 --no-create-home cook && mkdir /data && chown cook /data
 ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
-    HOST=0.0.0.0 PORT=8000 DEGLUTENFIER_DATA=/data DEGLUTENFIER_KNOWLEDGE=/app/knowledge
+    HOST=0.0.0.0 PORT=8000 DEGLUTENATOR_DATA=/data DEGLUTENATOR_KNOWLEDGE=/app/knowledge
 USER cook
 VOLUME /data
 EXPOSE 8000
-CMD ["python", "-m", "deglutenfier"]
+CMD ["python", "-m", "deglutenator"]
