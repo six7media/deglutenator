@@ -1,0 +1,28 @@
+# Our own techniques. These win over published.yml whenever both fit a recipe.
+#
+# This file is the backend knowledge base: the website can't show or change it. If you host your own copy,
+# edit it here and restart the app. `uv run pytest` checks the format.
+#
+# Each entry:
+#   id        a short, unique name
+#   dishes    where it fits: any, or a list from cookies, cake, muffins_quick_bread, pancakes_waffles,
+#             pie_pastry, sauce_gravy_soup, breaded_fried, pasta_dish, savory_main, no_bake_dessert,
+#             yeast_bread, pizza, fresh_pasta, other
+#   needs     optional: only when the recipe has one of flour_structure, thickener, breading, pasta, eggs,
+#             dairy, oats, meat, hidden_gluten
+#   for       gluten, vegan, or a cooking method: oven, air_fryer, stovetop, slow_cooker
+#   do        what to do, with amounts
+#   why       one line, shown to the cook
+#   replaces  optional: ids of published rules this one switches off
+#   tested    what we cooked and how it came out
+#
+# Example:
+#   - id: house-muffin-rest
+#     dishes: [muffins_quick_bread]
+#     needs: [flour_structure]
+#     for: gluten
+#     do: Rest the batter for 25 minutes at room temperature.
+#     why: The crumb came out softer than with a 15-minute rest.
+#     replaces: [rest-batter]
+#     tested: Blueberry muffins, twice, January 2027.
+rules: []

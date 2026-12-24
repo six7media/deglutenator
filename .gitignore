@@ -1,0 +1,34 @@
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+dist/
+build/
+coverage/
+*.log
+.claude/settings.local.json
+.DS_Store
+
+# This app
+data/
+.tools/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+sbom.spdx.json
+
+# Working notes that describe the owner's own machines. They stay on the build host.
+CLAUDE.md
+HANDOFF.md
+project.manifest.json
+release-evidence.json
+exceptions.json
+scripts/
+deploy/
+docs/
+.github/workflows/checks.yml

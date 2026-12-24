@@ -1,0 +1,4 @@
+health: /healthz
+data: true
+migration: none
+deadline: 60

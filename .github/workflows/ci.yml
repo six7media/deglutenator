@@ -1,0 +1,29 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+      - name: The container answers, and isn't root
+        run: |
+          set -eux
+          podman build -t deglutenfier .
+          podman run -d --name app -p 127.0.0.1:20000:20000 -e PORT=20000 -e LINDBLUM_DATA=/data \
+            -v app-data:/data --read-only --cap-drop=all --security-opt no-new-privileges --memory=1g deglutenfier
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:20000/healthz
+          curl -fsS http://127.0.0.1:20000/ | grep -q 'Not set up yet'
+          test "$(podman exec app id -u)" != 0

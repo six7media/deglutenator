@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}The Deglutenfier{% endblock %}</title>
+<link rel="icon" href="/static/muffin.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header>
+<div class="wrap top">
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 60 66" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 34h36l-5 28H17zM24 40l2 16M36 40l-2 16"/><path d="M10 34C1 31 4 19 13 20 14 7 28 2 34 10 46 7 51 14 48 21 58 22 58 33 50 34"/></g><g class="berry"><circle cx="24" cy="20" r="3.5"/><circle cx="37" cy="24" r="3.5"/><circle cx="17" cy="28" r="2.5"/></g></svg>
+<span><span class="name">The Deglutenfier</span><span class="tag">Any recipe in. A gluten-free one that works, out.</span></span></a>
+{% if inside %}<nav aria-label="Main"><a href="/">Convert</a><a href="/settings">Settings</a><form method="post" action="/logout"><button class="link">Sign out</button></form></nav>{% endif %}
+</div>
+</header>
+<main id="main" class="wrap">{% block main %}{% endblock %}</main>
+<footer><div class="wrap"><p>Always read labels. This app can't promise that a dish is safe for celiac disease.</p>
+<p><a href="https://github.com/six7media/deglutenfier">Source code</a>, GPL-3.0-or-later</p></div></footer>
+</body>
+</html>

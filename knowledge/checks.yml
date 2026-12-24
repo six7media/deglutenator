@@ -1,0 +1,41 @@
+# Safety checks. Code applies these to every result, and no technique can switch them off.
+# `find` are words that mean trouble. A line is fine when it also has one of the `unless` words.
+#   unless         clears the line when the word is anywhere in the same part of it
+#   unless_before  clears it only right before the flagged word, as in "soy milk"
+#   steps: false   checks ingredients only, because the word is normal in instructions ("drop the cookies")
+gluten:
+  - find: [flour, breadcrumb, bread crumb, panko, cornflake, oat, oatmeal, beer, lager, stout, soy sauce,
+      teriyaki sauce, hoisin, oyster sauce, malt, malted, malt vinegar, wheat, barley, rye, triticale, spelt,
+      farro, semolina, durum, bulgur, couscous, seitan, kamut, einkorn, emmer, brewer's yeast]
+    unless: [gluten-free, gluten free]
+  - find: [bread, bun, pita, bagel, baguette, crouton, cracker, graham, cookie, biscuit, wafer, pie crust, pastry,
+      phyllo, filo, pasta, spaghetti, macaroni, lasagna, noodle, tortilla, ramen, udon, orzo, cereal, granola,
+      stuffing, pancake mix, cake mix, brownie mix]
+    unless: [gluten-free, gluten free]
+    steps: false
+# Naturally gluten-free, or not food, though they contain a flagged word.
+gluten_ok: [rice flour, corn flour, almond flour, coconut flour, chickpea flour, tapioca flour, potato flour,
+  sorghum flour, buckwheat flour, cassava flour, corn tortilla, rice noodle]
+animal:
+  - find: [egg, egg white, egg yolk, yolk, mayonnaise, milk, buttermilk, butter, ghee, half-and-half, cheese, parmesan,
+      mozzarella, cheddar, feta, ricotta, yogurt, whey, casein, honey, gelatin, lard, tallow, chicken, beef,
+      pork, bacon, ham, turkey, lamb, veal, sausage, fish, salmon, tuna, anchovy, anchovies, shrimp, crab, clam,
+      worcestershire, prosciutto, pancetta]
+    unless: [vegan, plant-based, dairy-free, non-dairy, egg-free, eggless]
+    unless_before: [flax, soy, almond, oat, coconut, cashew, rice]
+  - find: [cream]
+    unless: [vegan, plant-based, dairy-free, non-dairy]
+    unless_before: [soy, oat, coconut, cashew]
+    steps: false
+animal_ok: [peanut butter, almond butter, cashew butter, cocoa butter, apple butter, nut butter, butter bean,
+  butter lettuce, cream of tartar]
+# Safe when the label agrees. The app adds a reminder for each one it finds.
+labels: [baking powder, broth, stock, bouillon, sausage, spice mix, seasoning, curry powder, chocolate chip, worcestershire,
+  oats, cornstarch, vanilla extract, soy milk, tamari, cornmeal, ketchup, mustard, salad dressing]
+# Internal temperatures: https://extension.umaine.edu/food-health/2024/03/01/internal-temperatures/ and
+# https://extension.illinois.edu/food-safety/meat-temperatures
+temperatures:
+  - {find: [chicken, turkey, duck], fahrenheit: 165, text: "Cook poultry to 165°F inside."}
+  - {find: [ground beef, ground pork, ground lamb, meatball, meatloaf, sausage], fahrenheit: 160, text: "Cook ground meat to 160°F inside."}
+  - {find: [steak, pork chop, roast, pork loin, beef chuck, lamb chop], fahrenheit: 145, text: "Cook whole cuts to 145°F inside, then rest them for 3 minutes."}
+  - {find: [salmon, cod, tilapia, tuna, halibut, shrimp, fish fillet], fahrenheit: 145, text: "Cook fish and shellfish to 145°F inside."}

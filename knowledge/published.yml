@@ -1,0 +1,144 @@
+# Published methods. They fill the gaps our own techniques leave. Every rule needs two independent sources.
+rules:
+  - id: blend-one-to-one
+    dishes: [cookies, cake, muffins_quick_bread, pancakes_waffles, pie_pastry]
+    needs: [flour_structure]
+    for: gluten
+    do: >-
+      Replace wheat flour 1:1 by volume with a store-bought gluten-free all-purpose or 1-to-1 flour blend.
+      Name one blend that already contains xanthan gum, and then add no xanthan gum. Don't list separate
+      specialty flours and starches.
+    why: One blend does the job of wheat flour without a shelf of specialty flours.
+    sources:
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2013/07/26/gluten-free-baking-conversion-conundrum"}
+      - {name: Bob's Red Mill, url: "https://bobsredmill.com/recipes/how-to-make/using-gluten-free-all-purpose-baking-flour"}
+  - id: xanthan-if-missing
+    dishes: [cookies, cake, muffins_quick_bread, pancakes_waffles, pie_pastry]
+    needs: [flour_structure]
+    for: gluten
+    do: >-
+      Put this in the notes, not the ingredients: if the blend has no xanthan gum, add it per cup of flour.
+      Use 1/4 tsp for cookies, 1/2 tsp for cakes and pancakes, and 1/2 to 3/4 tsp for muffins and quick breads.
+    why: Xanthan gum gives batter the hold that gluten normally would.
+    sources:
+      - {name: Bob's Red Mill, url: "https://bobsredmill.com/recipes/how-to-make/using-gluten-free-all-purpose-baking-flour"}
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2013/07/26/gluten-free-baking-conversion-conundrum"}
+      - {name: University of Maine Extension, url: "https://extension.umaine.edu/publications/4375e/"}
+  - id: rest-batter
+    dishes: [cake, muffins_quick_bread, pancakes_waffles]
+    needs: [flour_structure]
+    for: gluten
+    do: Rest the mixed batter for 10 to 15 minutes before cooking. Fold fruit, chips or nuts in after the rest.
+    why: The flour soaks up liquid, so the crumb isn't gritty.
+    sources:
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2013/07/26/gluten-free-baking-conversion-conundrum"}
+      - {name: Tasting Table, url: "https://www.tastingtable.com/1862141/how-to-fix-gritty-gluten-free-batter"}
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/guides/gluten-free/keys-to-successful-gluten-free-baking"}
+  - id: starch-thickener
+    dishes: [sauce_gravy_soup, savory_main, pasta_dish, pie_pastry]
+    needs: [thickener]
+    for: gluten
+    do: >-
+      Where flour only thickens, use cornstarch at half the amount of flour. Stir it into cold liquid first,
+      add it near the end, and simmer briefly. If the recipe starts with a roux, cook the fat and aromatics
+      without flour, then thicken with the cornstarch mixture.
+    why: Cornstarch thickens about twice as well as flour and has no gluten.
+    sources:
+      - {name: University of Nebraska-Lincoln, url: "https://food.unl.edu/article/ingredient-substitutions"}
+      - {name: Chowhound, url: "https://www.chowhound.com/1879330/all-purpose-flour-best-cornstarch-swap-ratio"}
+  - id: crisp-coating
+    dishes: [breaded_fried]
+    needs: [breading]
+    for: gluten
+    do: >-
+      Dredge in cornstarch instead of flour. For the crumb layer, use crushed cornflakes labeled gluten-free,
+      gluten-free breadcrumbs, or cornmeal mixed with cornstarch. Keep the recipe's egg or buttermilk dip.
+    why: Cornstarch and crushed cornflakes fry crisp without wheat.
+    sources:
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/9037-gluten-free-fried-chicken"}
+      - {name: Tasting Table, url: "https://www.tastingtable.com/1581678/gluten-free-alternatives-for-breadcrumbs"}
+  - id: dried-pasta-swap
+    dishes: [pasta_dish]
+    needs: [pasta]
+    for: gluten
+    do: >-
+      Use the same weight of dried gluten-free pasta. Boil it in a large pot of salted water, start tasting
+      several minutes before the package time, and stop while it is still firm.
+    why: Gluten-free pasta turns soft quickly, so tasting early matters.
+    sources:
+      - {name: Schär, url: "https://www.schaer.com/en-us/a/gluten-free-pasta"}
+      - {name: Tasting Table, url: "https://www.tastingtable.com/1535473/mistake-cooking-gluten-free-pasta"}
+  - id: hidden-gluten
+    dishes: [sauce_gravy_soup, savory_main, pasta_dish, breaded_fried, no_bake_dessert, cookies, cake,
+      muffins_quick_bread, pancakes_waffles, pie_pastry]
+    for: gluten
+    do: >-
+      Swap regular soy sauce for gluten-free tamari 1:1, malt vinegar for cider vinegar 1:1, and beer for
+      gluten-free beer or broth. Oats, broth, sausages and spice mixes must be labeled gluten-free.
+    why: Malt, regular soy sauce and ordinary oats often carry gluten.
+    sources:
+      - {name: NIDDK, url: "https://www.niddk.nih.gov/health-information/digestive-diseases/celiac-disease/eating-diet-nutrition"}
+      - {name: Cleveland Clinic, url: "https://health.clevelandclinic.org/what-foods-have-gluten"}
+  - id: vegan-egg-binder
+    dishes: [cookies, muffins_quick_bread, pancakes_waffles, savory_main, breaded_fried]
+    needs: [eggs]
+    for: vegan
+    do: >-
+      Replace each egg with 1 tbsp ground flaxseed mixed with 2 1/2 to 3 tbsp water, rested 5 minutes.
+      Use this for at most 2 eggs. Expect a slightly denser result.
+    why: Soaked flaxseed turns to a gel that binds like egg.
+    sources:
+      - {name: Consumer Reports, url: "https://www.consumerreports.org/health/nutrition-healthy-eating/do-flax-eggs-work-as-well-in-baking-as-real-eggs-a1176643971"}
+      - {name: Minimalist Baker, url: "https://minimalistbaker.com/guide-to-egg-substitutes/"}
+  - id: vegan-egg-lift
+    dishes: [cake, muffins_quick_bread, pancakes_waffles]
+    needs: [eggs]
+    for: vegan
+    do: >-
+      Where lightness matters more than binding, replace each whole egg with 3 to 4 tbsp of the liquid from
+      canned chickpeas (aquafaba), or each egg white with 2 tbsp. Don't use it for angel food cake or
+      flourless cakes. Use one egg swap per recipe, not both.
+    why: Chickpea liquid traps air the way egg does.
+    sources:
+      - {name: Bob's Red Mill, url: "https://www.bobsredmill.com/articles/a-guide-to-aquafaba"}
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2023/02/03/bake-egg-free"}
+  - id: vegan-butter
+    dishes: [any]
+    needs: [dairy]
+    for: vegan
+    do: Replace butter 1:1 with vegan butter sticks. Let them soften first if the recipe creams the butter.
+    why: In side-by-side baking, vegan butter sticks gave a texture close to dairy butter.
+    sources:
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2021/07/19/baking-trials-butter-vs-vegan-butter"}
+      - {name: Tasting Table, url: "https://www.tastingtable.com/1585033/tips-baking-vegan-butter/"}
+  - id: vegan-buttermilk
+    dishes: [any]
+    needs: [dairy]
+    for: vegan
+    do: >-
+      Replace milk 1:1 with unsweetened soy milk. For buttermilk, stir 1 tbsp lemon juice or vinegar into
+      each cup of soy milk and wait 5 minutes.
+    why: Soy milk curdles with acid the way buttermilk does.
+    sources:
+      - {name: Healthline, url: "https://www.healthline.com/nutrition/buttermilk-substitutes"}
+      - {name: Tasting Table, url: "https://www.tastingtable.com/1677174/vegan-buttermilk-soy-milk/"}
+  - id: air-fryer
+    dishes: [cookies, cake, muffins_quick_bread, breaded_fried, savory_main]
+    for: air_fryer
+    do: >-
+      Set the air fryer 25°F lower than the oven recipe and cook for about 80% of the time, then check early.
+      Cook in one layer, in batches if needed. Batter needs a small pan or cups that fit the basket.
+    why: Moving air cooks faster than a still oven.
+    sources:
+      - {name: Cuisinart, url: "https://www.cuisinart.com/the-air-fryer-conversion-chart.html"}
+      - {name: Inch Calculator, url: "https://www.inchcalculator.com/oven-to-air-fryer-conversion-calculator/"}
+  - id: slow-cooker
+    dishes: [sauce_gravy_soup, savory_main]
+    for: slow_cooker
+    do: >-
+      Halve the liquid, except in soups and in dishes with rice, beans or pasta. A 15 to 30 minute recipe takes 4 to 6 hours on low, and a 35 to 45
+      minute recipe takes 6 to 8 hours on low. Add starch mixtures and dairy or soy milk in the last 30 minutes.
+    why: Liquid doesn't boil away in a slow cooker.
+    sources:
+      - {name: Montana State University Extension, url: "https://www.montana.edu/extension/buyeatlivebetter/other_nep_resources/fact_sheets/cookingwithaslowcooker/"}
+      - {name: Purdue Extension, url: "https://purdue.edu/foodlink/includes/pubs/Tips for Crock Pot Success.pdf"}

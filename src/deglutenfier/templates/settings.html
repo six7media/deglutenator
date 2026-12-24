@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Settings: The Deglutenfier{% endblock %}
+{% block main %}
+<section class="panel narrow">
+<h1>Settings</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if notice %}<p class="note" role="status">{{ notice }}</p>{% endif %}
+<h2>ChatGPT</h2>
+{% if connected and not link %}
+<p>Using ChatGPT plan{% if email %}: {{ email }}{% endif %}.</p>
+<p><a href="https://chatgpt.com/settings/usage" rel="noreferrer" target="_blank">Manage usage</a></p>
+<form method="post" action="/settings/disconnect"><button class="plain">Disconnect ChatGPT</button></form>
+{% elif link %}
+<ol class="steps">
+<li><p>Open ChatGPT, sign in, and allow the app to use your plan.</p><p><a class="go" href="{{ link }}" target="_blank" rel="noreferrer noopener">Continue with ChatGPT</a></p></li>
+<li><p>The last page won't load, and its address starts with <code>127.0.0.1</code>. That's expected. Copy the whole address.</p></li>
+<li><form method="post" action="/settings/finish"><label for="address">Paste the address here</label><input id="address" name="address" type="text" autocomplete="off" spellcheck="false" required><button class="go">Finish connecting</button></form></li>
+</ol>
+{% else %}
+<p>Conversions run on your own ChatGPT Plus or Pro plan.</p>
+<form method="post" action="/settings/connect"><button class="go">Connect ChatGPT</button></form>
+{% endif %}
+{% if connected %}
+<h2>Test the techniques</h2>
+<p>Converts every test recipe, with vegan off and on. It uses your ChatGPT plan and takes a while.</p>
+{% if report %}<p>{% if running %}Running: {% else %}Last run: {% endif %}{{ report.results | selectattr("ok") | list | length }} passed of {{ report.results | length }} finished, {{ report.total }} in all.</p>
+{% set failed = report.results | rejectattr("ok") | list %}{% if failed %}<ul>{% for item in failed %}<li>{{ item.name }}{% if item.vegan %}, vegan{% endif %}: {{ item.got.message or "converted, but shouldn't have been" }}</li>{% endfor %}</ul>{% endif %}{% endif %}
+<form method="post" action="/settings/test"><button class="plain"{% if running %} disabled{% endif %}>Run the test recipes</button></form>
+{% endif %}
+</section>
+{% endblock %}
