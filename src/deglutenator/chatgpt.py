@@ -45,6 +45,10 @@ class NeedsSignIn(ChatGPTError):
     pass
 
 
+class LimitReached(ChatGPTError):
+    pass
+
+
 def _error_code(response: httpx.Response) -> str:
     try:
         error = response.json().get("error", "")
@@ -55,7 +59,7 @@ def _error_code(response: httpx.Response) -> str:
 
 def _explain(code: str, status: int = 0) -> ChatGPTError:
     if code == "subscription_sharing_usage_limit_exceeded":
-        return ChatGPTError("Your ChatGPT plan's limit for this app is used up. Check Usage in ChatGPT settings.")
+        return LimitReached("Your ChatGPT plan's limit for this app is used up. Check Usage in ChatGPT settings.")
     if code == "subscription_sharing_user_not_eligible":
         return ChatGPTError("OpenAI says this ChatGPT account can't be used by other apps.")
     if status == 401 or code == "subscription_sharing_invalid_user":
