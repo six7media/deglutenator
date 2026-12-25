@@ -37,6 +37,23 @@ def test_vegan_and_method_rules_are_only_used_when_asked(knowledge: Knowledge) -
     assert {"vegan-butter", "air-fryer"} <= both
 
 
+def test_vegan_meat_dishes_have_a_swap(knowledge: Knowledge) -> None:
+    for dish, styles, rule in (
+        ("savory_main", [], "vegan-tofu-stir-fry"), ("savory_main", [], "vegan-mushroom-stew"),
+        ("breaded_fried", [], "vegan-tofu-cutlets"), ("savory_main", ["ground_meat"], "vegan-ground-meat"),
+    ):  # fmt: skip
+        meal = analysis(dish=dish, styles=styles, needs=["meat"], pan="")
+        assert {rule, "vegan-no-seitan"} <= {found.id for found in knowledge.pick(meal, True, "oven")}
+        assert rule not in {found.id for found in knowledge.pick(meal, False, "oven")}
+
+
+def test_filled_rolls_get_their_own_method(knowledge: Knowledge) -> None:
+    buns = knowledge.pick(analysis(dish="yeast_bread", styles=["filled_rolls"], pan=""), False, "oven")
+    loaf = knowledge.pick(analysis(dish="yeast_bread", styles=["loaf"], pan=""), False, "oven")
+    assert "filled-rolls" in {r.id for r in buns} and "bread-batter" not in {r.id for r in buns}
+    assert "bread-batter" in {r.id for r in loaf} and "filled-rolls" not in {r.id for r in loaf}
+
+
 def test_house_rules_come_first_and_replace_published_ones(tmp_path: Path) -> None:
     file = tmp_path / "mine.yml"
     file.write_text(HOUSE)
@@ -55,7 +72,7 @@ def test_every_dish_but_other_has_a_method(knowledge: Knowledge) -> None:
 
 def test_the_test_recipes_are_valid(knowledge: Knowledge) -> None:
     recipes = yaml.safe_load((ROOT / "knowledge/test-recipes.yml").read_text())["recipes"]
-    assert len(recipes) == 24 and all(r["name"] and r["text"] for r in recipes)
+    assert len(recipes) == 27 and all(r["name"] and r["text"] for r in recipes)
     known = {"name", "text", "expect", "vegan_expect", *Wishes.model_fields}
     for entry in recipes:
         assert set(entry) <= known

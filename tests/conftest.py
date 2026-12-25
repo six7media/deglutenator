@@ -30,6 +30,7 @@ def analysis(**changes: Any) -> Analysis:
         "pieces": 12,
         "piece_name": "muffins",
         "pan": "muffin-12",
+        "pan_count": 1,
         "volume_cups": 4,
     }
     return Analysis.model_validate({**base, **changes})

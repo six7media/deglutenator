@@ -13,6 +13,11 @@ gluten:
       stuffing, pancake mix, cake mix, brownie mix]
     unless: [gluten-free, gluten free]
     steps: false
+# What makes a rule marked `needs: [eggs]`, `[dairy]` or `[meat]` fit a recipe, in case the AI forgets to say so.
+needs:
+  eggs: [egg, egg white, egg yolk, yolk]
+  dairy: [milk, buttermilk, butter, cream, half-and-half, cheese, parmesan, mozzarella, cheddar, feta, ricotta, yogurt]
+  meat: [chicken, beef, steak, chuck, pork, bacon, ham, turkey, lamb, veal, sausage, fish, cod, salmon, tuna, shrimp, crab]
 # Naturally gluten-free, or not food, though they contain a flagged word.
 gluten_ok: [rice flour, corn flour, almond flour, coconut flour, chickpea flour, tapioca flour, potato flour,
   sorghum flour, buckwheat flour, cassava flour, corn tortilla, rice noodle]
@@ -31,10 +36,12 @@ animal_ok: [peanut butter, almond butter, cashew butter, cocoa butter, apple but
   butter lettuce, cream of tartar]
 # Safe when the label agrees. The app adds a reminder for each one it finds.
 labels: [baking powder, broth, stock, bouillon, sausage, spice mix, seasoning, curry powder, chocolate chip, worcestershire,
-  oats, cornstarch, vanilla extract, soy milk, tamari, cornmeal, ketchup, mustard, salad dressing]
+  oats, cornstarch, vanilla extract, soy milk, tamari, cornmeal, ketchup, mustard, salad dressing,
+  plant-based ground, plant-based meat, tempeh, vegan cheddar, vegan mozzarella, vegan parmesan]
 # Internal temperatures: https://extension.umaine.edu/food-health/2024/03/01/internal-temperatures/ and
 # https://extension.illinois.edu/food-safety/meat-temperatures
 temperatures:
+  - {find: [plant-based ground, plant-based ground beef], fahrenheit: 165, text: "Cook plant-based ground to 165°F inside."}
   - {find: [chicken, turkey, duck], fahrenheit: 165, text: "Cook poultry to 165°F inside."}
   - {find: [ground beef, ground pork, ground lamb, meatball, meatloaf, sausage], fahrenheit: 160, text: "Cook ground meat to 160°F inside."}
   - {find: [steak, pork chop, roast, pork loin, beef chuck, lamb chop], fahrenheit: 145, text: "Cook whole cuts to 145°F inside, then rest them for 3 minutes."}

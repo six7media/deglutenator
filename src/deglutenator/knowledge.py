@@ -76,6 +76,7 @@ class Brand(BaseModel):
     note: str = ""
     warning: str = ""
     vegan: bool = False
+    cup: int = 0  # What 1 cup weighs in grams, for flours
 
 
 class Shelf(BaseModel):
@@ -104,6 +105,7 @@ class Temperature(BaseModel):
 
 class Checks(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    needs: dict[Need, list[str]]
     gluten: list[Word]
     gluten_ok: list[str]
     animal: list[Word]

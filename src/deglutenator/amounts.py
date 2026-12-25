@@ -53,5 +53,9 @@ def read(text: str) -> Amount | None:
     for kind, sizes in UNITS.items():
         for form in (name, name.removesuffix("s")):
             if form in sizes:
-                return Amount(value * sizes[form], kind)
+                # "1 cup plus 2 tbsp" is one amount.
+                more = re.match(r"\s*(?:plus|and|\+)\s*(?=\d)", rest[unit.end() :]) if unit else None
+                extra = read(rest[unit.end() + more.end() :]) if unit and more else None
+                added = extra.value if extra and extra.kind == kind else 0
+                return Amount(value * sizes[form] + added, kind)
     return Amount(value, "count")

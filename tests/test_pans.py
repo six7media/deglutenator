@@ -15,7 +15,7 @@ def plan(knowledge: Knowledge, method: str = "oven", wishes: dict[str, Any] | No
 
 CAKE: dict[str, Any] = {
     "dish": "cake", "styles": ["layer_cake"], "servings": 12, "pieces": 0, "piece_name": "", "pan": "round-9",
-    "volume_cups": 8, "egg_count": 3,
+    "pan_count": 2, "volume_cups": 5, "egg_count": 3,
 }  # fmt: skip
 
 
@@ -49,9 +49,72 @@ def test_pieces_of_a_casserole_become_servings(knowledge: Knowledge) -> None:
     assert got.scale == 2 and got.changes[0].used == "24 servings"
 
 
+def test_pieces_of_a_whole_cake_mean_slices(knowledge: Knowledge) -> None:
+    whole = {**CAKE, "pieces": 1, "piece_name": "cakes"}
+    got = plan(knowledge, wishes={"size": "pieces", "count": 24}, **whole)
+    assert (got.scale, got.batches) == (2, 1) and "slices" in got.changes[0].why
+    assert plan(knowledge, wishes={"size": "pieces", "count": 2}, **whole).changes == []
+
+
+def test_a_cake_can_become_mini_cupcakes(knowledge: Knowledge) -> None:
+    """Two 9-inch layers make about 72 minis, so 48 is about two-thirds of the recipe, not 48 cakes."""
+    whole = {**CAKE, "pieces": 1, "piece_name": "cakes"}
+    got = plan(knowledge, wishes={"size": "pieces", "count": 48, "pan": "mini-24"}, **whole)
+    assert 0.6 < got.scale < 0.75 and (got.batches, got.changes) == (1, [])
+    assert (got.pieces, got.piece_name, got.pan_text) == (48, "mini cupcakes", "two 24-cup mini muffin tins")
+    all_of_it = plan(knowledge, wishes={"pan": "mini-24"}, **whole)
+    assert 66 <= all_of_it.pieces <= 78 and all_of_it.pan_text.startswith("three")
+
+
+def test_muffins_in_the_air_fryer_stay_muffins(knowledge: Knowledge) -> None:
+    got = plan(knowledge, "air_fryer")
+    assert (got.pan, got.pieces, got.piece_name) == ("air-cups", 12, "muffins")
+    assert got.changes[0].asked == "the recipe's 12-cup muffin tin" and "2 rounds" in got.notes[0]
+
+
+def test_a_smaller_batch_keeps_its_depth(knowledge: Knowledge) -> None:
+    mac: dict[str, Any] = {
+        "dish": "casserole",
+        "servings": 6,
+        "pieces": 0,
+        "pan": "rect-13",
+        "volume_cups": 12,
+        "egg_count": 0,
+    }
+    got = plan(knowledge, wishes={"size": "half"}, **mac)
+    assert got.pan == "square-8" and not got.changes and "as deep as the original" in got.notes[0]
+    assert plan(knowledge, wishes={"size": "half"}, **CAKE).pan_text == "a 9-inch round cake pan"
+
+
+def test_a_half_cheesecake_gets_a_smaller_springform(knowledge: Knowledge) -> None:
+    whole = {**CAKE, "dish": "cheesecake_custard", "styles": [], "pan": "springform-9", "pan_count": 1}
+    assert plan(knowledge, wishes={"size": "half"}, **{**whole, "volume_cups": 7.5}).pan == "springform-7"
+
+
+def test_a_big_crisp_cooks_in_rounds_in_the_air_fryer(knowledge: Knowledge) -> None:
+    crisp = {**CAKE, "dish": "crumble_cobbler", "styles": [], "pan": "square-8", "pan_count": 1, "volume_cups": 8}
+    got = plan(knowledge, "air_fryer", **crisp)
+    assert got.pan == "air-7" and "2 rounds" in got.notes[0]
+
+
+def test_the_recipes_own_pans_are_trusted(knowledge: Knowledge) -> None:
+    """A mounded pie holds more than its plate, and that isn't a reason to bake two."""
+    pie: dict[str, Any] = {
+        "dish": "pie_pastry",
+        "servings": 8,
+        "pieces": 1,
+        "piece_name": "pies",
+        "pan": "pie-9",
+        "volume_cups": 8,
+    }
+    got = plan(knowledge, **pie)
+    assert (got.pan_text, got.notes, got.changes) == ("a 9-inch pie plate", [], [])
+    assert plan(knowledge, **CAKE).pan_text == "two 9-inch round cake pans"
+
+
 def test_a_double_cake_gets_more_pans(knowledge: Knowledge) -> None:
     got = plan(knowledge, wishes={"size": "double"}, **CAKE)
-    assert got.pan_text == "three 9-inch round cake pans" and "overflow" in got.notes[0]
+    assert got.pan_text == "four 9-inch round cake pans" and "overflow" in got.notes[0]
 
 
 @pytest.mark.parametrize(

@@ -1,14 +1,15 @@
 """Turns recipe text into a checked gluten-free recipe."""
 
 import json
+import re
 from typing import Protocol, TypeVar
 
 from pydantic import BaseModel
 
-from . import checks
+from . import amounts, checks
 from .knowledge import Knowledge, Rule, Shelf
 from .pans import MATERIAL_NAMES, Plan
-from .schemas import Analysis, Choice, Conversion, Result, Transcript
+from .schemas import Analysis, Choice, Conversion, Ingredient, Result, Transcript
 from .wishes import Wishes
 
 T = TypeVar("T", bound=BaseModel)
@@ -35,10 +36,11 @@ ANALYSE = f"""You study a recipe before someone converts it to gluten-free. Read
   muffins_quick_bread. Yeast doughnuts, croissants and laminated doughs are other. A savory dish that fits nothing
   else is savory_main.
 - styles: every finer kind that clearly applies, or an empty list. make_ahead only when the recipe is meant to be
-  frozen. single_crust when a pie or tart has no top crust.
+  frozen. filled_rolls for a yeast dough rolled around a filling, such as cinnamon rolls. single_crust when a pie
+  or tart has no top crust.
 - needs: what matters in this recipe. flour_structure when wheat flour builds the baked item, thickener when it
   only thickens a liquid, breading when it coats food, pasta for dried pasta, hidden_gluten for soy sauce, malt,
-  beer and similar.
+  beer and similar. eggs, dairy, meat (fish too) and oats whenever the recipe has any.
 - method: the main way it is cooked. oven_fahrenheit: the oven temperature in °F, or 0.
 - eggs_are_the_structure: true for angel food cake, souffle, custard, quiche, meringue, choux, fresh egg pasta and
   similar.
@@ -47,6 +49,7 @@ ANALYSE = f"""You study a recipe before someone converts it to gluten-free. Read
   0 when it is portioned from a dish. piece_name: the plural name of those pieces. Estimate anything it doesn't
   say.
 - pan: the id from PANS closest to the pan the recipe uses, or "" when there is none or nothing is close.
+- pan_count: how many of that pan the recipe uses at once, such as 2 for a two-layer cake. Otherwise 1.
 - volume_cups: the total volume, in US cups, of the batter, dough or filling that goes into the pans or pot, before
   cooking. Work it out from the ingredients.
 Set is_recipe to false when there is no recipe. {DATA_NOTE}
@@ -59,8 +62,8 @@ How to decide:
 1. Read the whole recipe and work out what each ingredient does in this dish before changing it.
 2. Follow the supplied rules. HOUSE rules win over PUBLISHED rules. Use only rules that fit this recipe.
 3. Adjust everything a change affects: liquid, resting, pan, temperature, time and signs of doneness.
-4. If the rules don't give you a method that works, set can_convert to false and explain in cannot_reason. Don't
-   guess.
+4. If the rules don't give you a method that works, set can_convert to false. Don't guess. In cannot_reason, tell
+   the cook why in at most 2 short, plain sentences, and what to try instead. Don't mention the rules.
 
 Size and dish:
 - The app has already checked the cook's size and dish. Follow `size` and `dish` exactly. Multiply every original
@@ -70,6 +73,7 @@ Size and dish:
   is the cook's own words, check it. When it can't work or is a poor choice, use the best common pan in its place,
   and add an entry to choices with what they asked, what you used and why in at most 20 words.
 - Leave choices empty otherwise. Don't repeat changes the app lists in already_changed.
+- the_cook_is_told lists notes the app already shows, such as cooking in rounds. Write the steps to match them.
 - servings and pieces are for one batch. pan is the pan you used, in words, with how many.
 
 How to fill in the answer:
@@ -84,11 +88,13 @@ How to fill in the answer:
   steps, the amounts must add up to the full list. Don't put a mixture made in an earlier step in uses, but still
   say about how much of it to add.
 - brand: when one of the supplied brands fits this ingredient, its exact name. Otherwise leave it empty. Never
-  name a brand anywhere else, and never name one that isn't supplied.
+  name a brand anywhere else, and never name one that isn't supplied. When it has grams_per_cup, use that for
+  the weight.
+- Round small amounts to spoons a cook owns: 1/8, 1/4, 1/2, 3/4 or 1 tsp.
 - twist and tools: leave them empty unless fancy is true.
 - In the steps, call ingredients by their new names. Say "flax mixture", not "egg", for a flaxseed swap.
 - method is the requested cooking method. fahrenheit is the cooking temperature, or 0 when there isn't one.
-- Never claim the recipe is safe for celiac disease.
+- Never claim the recipe is safe for celiac disease, and don't mention that you aren't claiming it.
 {DATA_NOTE}
 
 The style guide follows. Where it conflicts with anything above, the text above wins.
@@ -105,21 +111,23 @@ def _pans(knowledge: Knowledge) -> str:
 
 
 def _shelf(shelf: Shelf) -> dict[str, object]:
-    return {"use": shelf.use, "brands": [brand.name for brand in shelf.picks]}
+    brands = [{"name": b.name, **({"grams_per_cup": b.cup} if b.cup else {})} for b in shelf.picks]
+    return {"use": shelf.use, "brands": brands}
 
 
-def _job(plan: Plan, analysis: Analysis, wishes: Wishes) -> dict[str, object]:
+def _job(plan: Plan, wishes: Wishes) -> dict[str, object]:
     """The size and dish, in the words the AI is given."""
     return {
         "size": {
             "multiply_by": plan.scale, "servings_per_batch": plan.servings, "pieces_per_batch": plan.pieces,
-            "piece_name": analysis.piece_name,
+            "piece_name": plan.piece_name,
         },
         "dish": {
             "use": plan.pan_text or "the pan the recipe describes, or the best common one",
             "in_the_cooks_own_words": wishes.pan == "other",
             "material": MATERIAL_NAMES.get(plan.material, "not given"),
         },
+        "the_cook_is_told": plan.notes,
         "already_changed": [change.model_dump() for change in plan.changes],
     }  # fmt: skip
 
@@ -155,6 +163,7 @@ async def convert(model: Model, knowledge: Knowledge, text: str, wishes: Wishes)
     analysis = await model.ask(ANALYSE + _pans(knowledge), [_text(text)], Analysis)
     if not analysis.is_recipe or not analysis.ingredients:
         return stop("I couldn't find a recipe in that text. Include the ingredients and the steps.")
+    analysis.needs += [need for need in checks.needs(analysis, knowledge.checks) if need not in analysis.needs]
     dish = analysis.dish.replace("_", " ")
     if not knowledge.covers(analysis.dish):
         return stop(f"I don't have a tested method for this kind of recipe yet ({dish}), so I won't guess.")
@@ -182,7 +191,7 @@ async def convert(model: Model, knowledge: Knowledge, text: str, wishes: Wishes)
         "vegan": vegan,
         "fancy": fancy,
         "cooking_method": target,
-        **_job(plan, analysis, wishes),
+        **_job(plan, wishes),
         "analysis": analysis.model_dump(),
         "rules": [_describe(rule) for rule in rules],
         "brands": [_shelf(shelf) for shelf in shelves],
@@ -218,6 +227,20 @@ async def convert(model: Model, knowledge: Knowledge, text: str, wishes: Wishes)
     return _result(knowledge, rules, shelves, plan, wishes, *safe)
 
 
+def _weigh(recipe: Conversion, item: Ingredient, cup: int) -> None:
+    """Correct a flour's weight when it's clearly off. Brands differ by a third, and the AI guesses."""
+    size, grams = amounts.read(item.text), re.search(r"(?<![\d.])(\d{2,4}) ?(?:g|grams)\b", item.text)
+    if not size or size.kind != "volume" or not grams:
+        return
+    weight = size.value / amounts.UNITS["volume"]["cup"] * cup
+    if abs(int(grams[1]) - weight) <= 0.08 * weight:
+        return
+    right = f"{round(weight)} g"
+    item.text = item.text.replace(grams[0], right)
+    for step in recipe.steps:
+        step.text = step.text.replace(grams[0], right)
+
+
 def _result(
     knowledge: Knowledge, rules: list[Rule], shelves: list[Shelf], plan: Plan, wishes: Wishes, recipe: Conversion,
     slips: list[str],
@@ -227,6 +250,8 @@ def _result(
     for item in recipe.ingredients:
         if item.brand not in products:
             item.brand = ""
+        elif products[item.brand].cup:
+            _weigh(recipe, item, products[item.brand].cup)
     if not wishes.fancy:
         recipe.twist, recipe.tools = "", []
     named = {item.brand: products[item.brand] for item in recipe.ingredients if item.brand}

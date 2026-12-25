@@ -15,7 +15,7 @@ Style = Literal[
     "layer_cake", "bundt_pound", "angel_chiffon", "sponge", "cupcakes", "sheet_cake",
     "drop_cookie", "rolled_cookie", "single_crust", "double_crust",
     "creamy", "cheesy", "layered", "make_ahead", "ground_meat", "steak_roast",
-    "loaf", "rolls", "egg_pasta", "filled_pasta",
+    "loaf", "rolls", "filled_rolls", "egg_pasta", "filled_pasta",
 ]  # fmt: skip
 Need = Literal[
     "flour_structure", "thickener", "breading", "pasta", "eggs", "dairy", "oats", "meat", "hidden_gluten"
@@ -44,6 +44,7 @@ class Analysis(Strict):
     pieces: int
     piece_name: str
     pan: str
+    pan_count: int
     volume_cups: float
 
 
