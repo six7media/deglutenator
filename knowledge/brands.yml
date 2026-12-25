@@ -2,21 +2,23 @@
 # Makers change recipes, so the site always asks the cook to check the label. Each entry was read on its own page
 # in December 2026.
 #   warning  shown whenever the product is suggested
+#   cup      what 1 cup of a flour weighs in grams, from Bob's Red Mill's own label and King Arthur's weight chart:
+#            https://www.kingarthurbaking.com/learn/ingredient-weight-chart
 #   vegan    true only when the maker says so, or the ingredients are plainly plants
 shelves:
   - use: 1-to-1 gluten-free flour blend that already has xanthan gum. Not for yeast doughs.
     dishes: [cookies, brownies_bars, cake, muffins_quick_bread, biscuits_scones, pancakes_waffles, pie_pastry, crumble_cobbler, cheesecake_custard, choux]
     picks:
-      - {name: Bob's Red Mill Gluten Free 1-to-1 Baking Flour, vegan: true, url: "https://www.bobsredmill.com/gluten-free-1-to-1-baking-flour.html"}
-      - {name: King Arthur Gluten-Free Measure for Measure Flour, vegan: true, url: "https://shop.kingarthurbaking.com/items/gluten-free-measure-for-measure-flour"}
+      - {name: Bob's Red Mill Gluten Free 1-to-1 Baking Flour, vegan: true, cup: 148, url: "https://www.bobsredmill.com/gluten-free-1-to-1-baking-flour.html"}
+      - {name: King Arthur Gluten-Free Measure for Measure Flour, vegan: true, cup: 120, url: "https://shop.kingarthurbaking.com/items/gluten-free-measure-for-measure-flour"}
   - use: Plain gluten-free flour blend with no gum, for recipes that add their own xanthan gum or psyllium, and for angel food cake.
     dishes: [cake, yeast_bread, pizza, fresh_pasta]
     picks:
-      - {name: King Arthur Gluten-Free All-Purpose Flour, vegan: true, url: "https://shop.kingarthurbaking.com/items/gluten-free-all-purpose-flour"}
+      - {name: King Arthur Gluten-Free All-Purpose Flour, vegan: true, cup: 156, url: "https://shop.kingarthurbaking.com/items/gluten-free-all-purpose-flour"}
   - use: Gluten-free flour made for yeast doughs.
     dishes: [yeast_bread, pizza]
     picks:
-      - {name: King Arthur Gluten-Free Bread Flour, vegan: true, url: "https://shop.kingarthurbaking.com/items/gluten-free-bread-flour",
+      - {name: King Arthur Gluten-Free Bread Flour, vegan: true, cup: 120, url: "https://shop.kingarthurbaking.com/items/gluten-free-bread-flour",
          warning: "King Arthur Gluten-Free Bread Flour is made with gluten-free wheat starch, so it isn't for anyone with a wheat allergy."}
       - {name: Caputo Fioreglut, vegan: true, url: "https://www.glutenfreewatchdog.org/product/caputo-fioreglut-gluten-free-flour-pizza--bread/1317",
          warning: "Caputo Fioreglut is made with gluten-free wheat starch, so it isn't for anyone with a wheat allergy. It may also contain almonds."}
@@ -68,3 +70,10 @@ shelves:
       - {name: Earth Balance Vegan Buttery Sticks, vegan: true, url: "https://www.kingarthurbaking.com/blog/2021/07/19/baking-trials-butter-vs-vegan-butter"}
       - {name: Miyoko's European-Style Cultured Vegan Butter, vegan: true, url: "https://www.kingarthurbaking.com/blog/2021/07/19/baking-trials-butter-vs-vegan-butter",
          warning: "Miyoko's vegan butter is made with cashews, so skip it for a nut allergy."}
+  - use: Plant-based ground meat made without gluten, only for a vegan version.
+    dishes: [savory_main, casserole, pasta_dish, sauce_gravy_soup]
+    picks:
+      - {name: Impossible Beef, vegan: true, url: "https://impossiblefoods.com/recipes/meatloaf",
+         warning: "Impossible Beef is made with soy."}
+      - {name: Beyond Beef, vegan: true, url: "https://www.beyondmeat.com/en-US/products/beyond-beef",
+         warning: "Beyond Beef is made with pea protein, so skip it for a legume allergy."}

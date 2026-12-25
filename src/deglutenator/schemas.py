@@ -44,6 +44,7 @@ class Analysis(Strict):
     pieces: int
     piece_name: str
     pan: str
+    pan_count: int
     volume_cups: float
 
 

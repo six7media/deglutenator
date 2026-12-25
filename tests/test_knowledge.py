@@ -37,6 +37,16 @@ def test_vegan_and_method_rules_are_only_used_when_asked(knowledge: Knowledge) -
     assert {"vegan-butter", "air-fryer"} <= both
 
 
+def test_vegan_meat_dishes_have_a_swap(knowledge: Knowledge) -> None:
+    for dish, styles, rule in (
+        ("savory_main", [], "vegan-tofu-stir-fry"), ("savory_main", [], "vegan-mushroom-stew"),
+        ("breaded_fried", [], "vegan-tofu-cutlets"), ("savory_main", ["ground_meat"], "vegan-ground-meat"),
+    ):  # fmt: skip
+        meal = analysis(dish=dish, styles=styles, needs=["meat"], pan="")
+        assert {rule, "vegan-no-seitan"} <= {found.id for found in knowledge.pick(meal, True, "oven")}
+        assert rule not in {found.id for found in knowledge.pick(meal, False, "oven")}
+
+
 def test_house_rules_come_first_and_replace_published_ones(tmp_path: Path) -> None:
     file = tmp_path / "mine.yml"
     file.write_text(HOUSE)

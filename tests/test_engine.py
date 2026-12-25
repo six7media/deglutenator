@@ -10,6 +10,8 @@ from deglutenator.wishes import Wishes
 
 from .conftest import GOOD, MIX, analysis, item, recipe, step
 
+USED = ((0, "2 cups"), (1, "2 eggs"), (2, "1/2 cup"))
+
 
 class Fake:
     """Gives prepared answers in order and remembers what it was asked."""
@@ -98,6 +100,20 @@ def test_only_known_brands_are_named(knowledge: Knowledge) -> None:
     made = recipe(ingredients=[{**GOOD[0], "brand": good}, {**GOOD[1], "brand": "Acme Eggs"}, GOOD[2]])
     result = run(knowledge, Fake(analysis(), made))
     assert list(result.brands) == [good] and result.recipe and result.recipe.ingredients[1].brand == ""
+
+
+def test_a_flour_weight_follows_the_brand(knowledge: Knowledge) -> None:
+    """1 cup of Bob's weighs 148 g and 1 cup of King Arthur's 120 g, so one guess can't fit both."""
+    bobs = "Bob's Red Mill Gluten Free 1-to-1 Baking Flour"
+    light = item("2 cups (240 g) gluten-free flour blend with xanthan gum", 0, True, brand=bobs)
+    steps = [step("Whisk 2 cups (240 g) flour blend, 2 eggs and 1/2 cup butter.", *USED), step("Bake 25 minutes.")]
+    result = run(knowledge, Fake(analysis(), recipe(ingredients=[light, *GOOD[1:]], steps=steps)))
+    assert result.recipe and "(296 g)" in result.recipe.ingredients[0].text
+    assert "(296 g)" in result.recipe.steps[0].text
+    split = {**light, "text": "1 cup plus 2 tbsp (166 g) gluten-free flour blend with xanthan gum"}
+    made = recipe(ingredients=[split, *GOOD[1:]])
+    result = run(knowledge, Fake(analysis(), made, made))
+    assert result.recipe and "(166 g)" in result.recipe.ingredients[0].text
 
 
 def test_a_wheat_starch_flour_brings_its_allergy_warning(knowledge: Knowledge) -> None:

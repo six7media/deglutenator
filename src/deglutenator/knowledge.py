@@ -76,6 +76,7 @@ class Brand(BaseModel):
     note: str = ""
     warning: str = ""
     vegan: bool = False
+    cup: int = 0  # What 1 cup weighs in grams, for flours
 
 
 class Shelf(BaseModel):

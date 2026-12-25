@@ -122,6 +122,88 @@ rules:
     sources:
       - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2021/07/19/baking-trials-butter-vs-vegan-butter"}
       - {name: Tasting Table, url: "https://www.tastingtable.com/1585033/tips-baking-vegan-butter/"}
+  - id: vegan-cheese
+    dishes: [any]
+    needs: [dairy]
+    for: vegan
+    do: >-
+      Replace cheese with the same amount of vegan shreds sold for melting. They keep their shape, so shred them
+      fine, use low heat and whisk harder in a sauce. On top of food, cover it for the last minutes so they soften.
+    why: Vegan cheese melts more slowly than dairy cheese and doesn't flow together.
+    sources:
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/articles/5601-how-to-cook-with-vegan-cheese"}
+      - {name: Chowhound, url: "https://www.chowhound.com/1609287/vegan-cheese-cooking-dos-donts/"}
+  - id: vegan-no-seitan
+    dishes: [any]
+    needs: [meat]
+    for: vegan
+    do: >-
+      Never replace meat with seitan or vital wheat gluten, because both are wheat gluten. Use plain tofu, lentils,
+      beans, mushrooms, or a plant-based meat labeled gluten-free. Use gluten-free vegetable broth for meat broth,
+      and gluten-free tamari for fish sauce or Worcestershire sauce.
+    why: Many vegan meats are made of wheat gluten.
+    sources:
+      - {name: Beyond Celiac, url: "https://www.beyondceliac.org/gluten-free-diet/is-it-gluten-free/seitan"}
+      - {name: Healthline, url: "https://www.healthline.com/nutrition/seitan"}
+  - id: vegan-tofu-stir-fry
+    dishes: [savory_main]
+    not_styles: [ground_meat]
+    needs: [meat]
+    for: vegan
+    do: >-
+      For meat that is sliced and cooked fast, use one 14 to 16 oz block of extra-firm tofu per pound. Drain it, pat
+      it dry, cut it in 3/4-inch cubes and toss them with 1/4 to 1/3 cup cornstarch. Brown the cubes in oil in one
+      layer until most sides are golden, then take them out. Stir them back in once the sauce has thickened.
+    why: Cornstarch crisps the outside, and adding tofu last keeps it from breaking up.
+    sources:
+      - {name: Omnivore's Cookbook, url: "https://omnivorescookbook.com/tofu-and-broccoli/"}
+      - {name: The Hidden Veggies, url: "https://thehiddenveggies.com/how-to-make-crispy-tofu/"}
+  - id: vegan-mushroom-stew
+    dishes: [savory_main, sauce_gravy_soup]
+    not_styles: [ground_meat]
+    needs: [meat]
+    for: vegan
+    do: >-
+      For meat that is cubed and simmered, use 1/2 to 1 lb of cremini or portobello mushrooms in thick pieces, and
+      make up the rest of the weight with more potatoes and carrots. Cook the mushrooms and onion in oil for 10 to 15
+      minutes, until browned, before adding liquid. In a slow cooker, cook on low for 6 to 8 hours or on high for 3
+      to 4, until the potatoes are tender.
+    why: Browned mushrooms give the savory taste and chew, and vegetables need less time than beef.
+    sources:
+      - {name: Vegan in the Freezer, url: "https://veganinthefreezer.com/beef-bourguignon-slow-cooker/"}
+      - {name: The Cheeky Chickpea, url: "https://thecheekychickpea.com/vegan-stew/"}
+      - {name: PETA, url: "https://www.peta.org/recipes/mushroom-beef-stew/"}
+  - id: vegan-tofu-cutlets
+    dishes: [breaded_fried, battered_fried]
+    needs: [meat]
+    for: vegan
+    do: >-
+      Use one 14 to 16 oz block of extra-firm tofu per pound of meat, or per 4 thin cutlets. Drain it, press it for 30
+      minutes and cut it into 8 slabs. Use the same gluten-free coating. In place of egg or buttermilk, dip the tofu in
+      soy milk soured with 1 tbsp vinegar per cup. Fry in 350°F oil for 3 to 4 minutes, until golden. In an air
+      fryer, mist with oil and cook at 400°F for 12 to 15 minutes, flipping halfway. Go by color, since tofu has no
+      safe temperature to reach.
+    why: Tofu is already cooked, so it only needs a crisp coat, and pressed tofu stays firm.
+    sources:
+      - {name: The PPK, url: "https://www.theppk.com/?p=12093"}
+      - {name: The Hidden Veggies, url: "https://thehiddenveggies.com/tofu-fried-chicken/"}
+      - {name: The Burger Dude, url: "https://theeburgerdude.com/air-fried-tofu/"}
+  - id: vegan-ground-meat
+    dishes: [savory_main, casserole, pasta_dish, sauce_gravy_soup]
+    styles: [ground_meat]
+    needs: [meat]
+    for: vegan
+    do: >-
+      Replace ground meat with the same weight of plant-based ground labeled gluten-free. Keep it cold and mix it
+      quickly. For a loaf, bind it with gluten-free crumbs or oats, and 1 tbsp ground flaxseed in 3 tbsp water for
+      each egg, up to 2. Bake a 1 lb loaf at 400°F for 35 to 40 minutes. A bigger loaf takes longer, or shape it into
+      two. Cook until the center reaches 165°F, then rest it for 10 minutes.
+    why: It browns and binds like ground beef, and firms up as it rests.
+    sources:
+      - {name: Impossible Foods, url: "https://impossiblefoods.com/recipes/meatloaf"}
+      - {name: Beyond Meat, url: "https://www.beyondmeat.com/en-US/products/beyond-beef"}
+      - {name: Cadry's Kitchen, url: "https://cadryskitchen.com/vegan-meatloaf/"}
+      - {name: Karissa's Vegan Kitchen, url: "https://www.karissasvegankitchen.com/impossible-burger-meatloaf/"}
   - id: vegan-buttermilk
     dishes: [any]
     needs: [dairy]
@@ -490,7 +572,7 @@ rules:
       - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/recipes/gluten-free-almond-bundt-cake-recipe"}
   - id: pan-cups
     dishes: [cake, muffins_quick_bread, brownies_bars, cheesecake_custard, savory_main]
-    pans: [muffin-12, mini-24, jumbo-6, ramekin, mini-loaf]
+    pans: [muffin-12, mini-24, jumbo-6, ramekin, mini-loaf, air-cups]
     for: pan
     do: >-
       Fill each cup about two-thirds full. Small portions bake much faster than a full pan, so start checking
@@ -499,6 +581,18 @@ rules:
     sources:
       - {name: Sally's Baking Addiction, url: "https://sallysbakingaddiction.com/cake-pan-sizes/"}
       - {name: CIA Foodies, url: "https://ciafoodies.com/scaling-baking-recipes-up-and-down"}
+  - id: pan-air-cups
+    dishes: [cake, muffins_quick_bread, brownies_bars, cheesecake_custard]
+    pans: [air-cups]
+    for: pan
+    do: >-
+      Set the filled silicone cups straight in the air fryer basket, in one layer with space between them. Use
+      cups rated for the oven. Muffins take 11 minutes at 350°F or 14 to 16 minutes at 300°F. Cook in rounds
+      when they don't all fit.
+    why: The cups hold their shape without a tin, and a tin won't fit.
+    sources:
+      - {name: Crumb Top Baking, url: "https://www.crumbtopbaking.com/air-fryer-muffins/"}
+      - {name: Brownie Bites, url: "https://www.browniebites.net/muffins-in-air-fryer/"}
   - id: pan-wide-loaf
     dishes: [yeast_bread]
     pans: [loaf-9]

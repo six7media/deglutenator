@@ -168,3 +168,11 @@ def test_a_resized_recipe_is_measured_against_the_original() -> None:
     assert "1/2 cup butter, melted" in slips and "24 pieces" in slips
     bigger = [item("4 cups gluten-free flour blend", 0, True), item("4 eggs", 1), item("1 cup butter", 2)]
     assert checks.size_slips(recipe(ingredients=bigger, servings=24, pieces=24), analysis(), double) == []
+
+
+def test_a_split_amount_is_one_amount() -> None:
+    cup = amounts.read("1 cup")
+    assert cup and cup.value == 48
+    for text, spoons in (("1 cup plus 2 tbsp (166 g) flour", 54), ("2 tbsp flaxseed plus 6 tbsp water", 6)):
+        got = amounts.read(text)
+        assert got and got.value == spoons
