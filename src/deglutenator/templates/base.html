@@ -18,7 +18,13 @@
 </div>
 </header>
 <main id="main" class="wrap">{% block main %}{% endblock %}</main>
-<footer><div class="wrap"><p>Always read labels. This app can't promise that a dish is safe for celiac disease.</p>
-<p><a href="https://github.com/six7media/deglutenator">Source code</a>, GPL-3.0-or-later</p></div></footer>
+<footer>
+<p class="wrap">Always read labels. This app can't promise that a dish is safe for celiac disease.</p>
+{% if footer %}<div class="wrap site-footer-standard" data-site-footer>
+<p>© {{ footer.year }} <a href="{{ footer.company.url }}">{{ footer.company.name }}</a> <span class="dot">·</span> {{ footer.updated }}</p>
+<p>{% if footer.repositories[0].public %}<a href="{{ footer.repositories[0].url }}">{{ footer.license }}</a>{% else %}{{ footer.license }}{% endif %}{% for repo in footer.repositories[1:] if repo.public %}, <a href="{{ repo.url }}">{{ repo.name }}</a>{% endfor %}</p>
+<p><a href="mailto:{{ footer.contact }}">{{ footer.contact }}</a> <span class="dot">·</span> <a href="/{{ footer.privacy }}">Privacy</a></p>
+</div>{% endif %}
+</footer>
 </body>
 </html>

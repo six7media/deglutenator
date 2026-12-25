@@ -25,7 +25,7 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
-from . import engine, images
+from . import engine, footer, images
 from .chatgpt import ChatGPT, ChatGPTError
 from .knowledge import METHODS, Knowledge
 from .vault import MIN_PASSWORD, Vault, WrongPassword
@@ -52,6 +52,7 @@ class Settings:
     data: Path
     knowledge: Path
     techniques: Path | None = None
+    footer: Path = Path("footer.json")
     allow_setup: bool = False
     secure_cookie: bool = True
     model: str = ""
@@ -64,6 +65,7 @@ class Settings:
             data=Path(env("LINDBLUM_DATA") or env("DEGLUTENATOR_DATA") or "data"),
             knowledge=Path(env("DEGLUTENATOR_KNOWLEDGE") or "knowledge"),
             techniques=Path(techniques) if techniques else None,
+            footer=Path(env("DEGLUTENATOR_FOOTER") or "footer.json"),
             allow_setup=env("DEGLUTENATOR_SETUP") == "1",
             secure_cookie=env("DEGLUTENATOR_HTTP") != "1",
             model=env("DEGLUTENATOR_MODEL", ""),
@@ -137,6 +139,7 @@ class Site:
     def __init__(self, settings: Settings, http: httpx.AsyncClient | None = None) -> None:
         self.settings = settings
         self.knowledge = Knowledge(settings.knowledge, settings.techniques)
+        self.footer = footer.load(settings.footer)
         self.vault = Vault(settings.data / "vault.json")
         self.http = http or httpx.AsyncClient(timeout=httpx.Timeout(30, read=240))
         self.chatgpt = ChatGPT(self.vault, self.http, settings.model)
@@ -152,7 +155,12 @@ class Site:
         return self.vault.is_open and self.door.knows(request.cookies.get(self.cookie, ""))
 
     def show(self, request: Request, page: str, status: int = 200, **values: Any) -> Response:
-        shared = {"inside": self.inside(request), "methods": METHOD_NAMES, "connected": self.chatgpt.connected}
+        shared = {
+            "inside": self.inside(request),
+            "methods": METHOD_NAMES,
+            "connected": self.chatgpt.connected,
+            "footer": self.footer,
+        }
         return templates.TemplateResponse(request, page, {**shared, **values}, status_code=status)
 
     def home(self, request: Request, status: int = 200, **values: Any) -> Response:
@@ -312,6 +320,9 @@ class Site:
                 report["results"].append(entry)
                 out.write_text(json.dumps(report, ensure_ascii=False, indent=1), "utf-8")
 
+    async def privacy(self, request: Request) -> Response:
+        return self.show(request, "privacy.html")
+
     async def health(self, request: Request) -> Response:
         return JSONResponse({"ok": True})
 
@@ -339,6 +350,7 @@ def create_app(settings: Settings | None = None, http: httpx.AsyncClient | None 
             Route("/photo", site.convert, methods=["POST"]),
             Route("/settings", site.settings_page),
             Route("/settings/{action}", site.settings_action, methods=["POST"]),
+            Route("/privacy/", site.privacy),
             Route("/healthz", site.health),
             Mount("/static", StaticFiles(directory=HERE / "static")),
         ],
