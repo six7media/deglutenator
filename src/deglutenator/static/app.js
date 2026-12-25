@@ -93,6 +93,10 @@ const localTimes = (root) =>
   });
 localTimes(document);
 
+// The menu's "running" label. It's hidden whenever the page can't tell, so it never claims something untrue.
+const label = document.querySelector("nav .on");
+const showLabel = (on) => label && (label.hidden = !on);
+
 // Recipe tests: keep the page current while a run is going, and say so if that stops working.
 const tests = byId("tests");
 if (tests) {
@@ -101,6 +105,7 @@ if (tests) {
   // `title` is for when the page can't tell what is happening, so it doesn't go on saying "Running now".
   const fresh = (title, ...news) => {
     tests.classList.toggle("lost", Boolean(title));
+    showLabel(!title);
     byId("t-state").textContent = title || running;
     byId("t-fresh").replaceChildren(...news);
     if (title && says.textContent !== title) says.textContent = title;
@@ -114,14 +119,14 @@ if (tests) {
     const next = page.getElementById("tests");
     if (!next) {
       const door = Object.assign(document.createElement("a"), { href: "/", textContent: "Sign in again" });
-      fresh("You're signed out", "That stops the tests. What finished is saved. ", door, " to carry on.");
+      fresh("You're signed out", "The tests may have stopped. What finished is saved. ", door, " to check.");
       return false;
     }
     localTimes(next);
     if (next.dataset.state !== tests.dataset.state) {
       tests.replaceChildren(...next.childNodes);
       tests.dataset.state = next.dataset.state;
-      document.querySelector("nav .on")?.remove();
+      showLabel(false);
       says.textContent = byId("t-state").textContent;
       return false;
     }
@@ -155,4 +160,21 @@ if (tests) {
       button.textContent = button.dataset.wait;
     });
   });
+} else if (label) {
+  // Any other page: check now and then that the tests are still running.
+  const check = async () => {
+    let on = false;
+    let again = true;
+    try {
+      const answer = await fetch("/tests", { signal: AbortSignal.timeout(10000) });
+      const page = new DOMParser().parseFromString(await answer.text(), "text/html");
+      on = Boolean(answer.ok && page.querySelector("nav .on"));
+      again = on || !answer.ok;
+    } catch {
+      // No answer, so the label stays hidden until there is one.
+    }
+    showLabel(on);
+    if (again) setTimeout(check, 15000);
+  };
+  setTimeout(check, 15000);
 }

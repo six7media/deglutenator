@@ -59,8 +59,11 @@ def test_a_whole_run_is_counted_and_kept(tmp_path: Path, kitchen: Kitchen) -> No
         run.start()
         seen = await settle(run)
         assert (seen["state"], seen["done"], seen["passed"], seen["left"]) == ("finished", 4, 4, 0)
+        assert not seen["guess"]
         run.start()
-        assert run.view()["done"] == 0 and run.view()["previous"] == {"passed": 4, "done": 4}
+        seen, last = run.view(), run.view()["previous"]
+        assert seen["done"] == 0 and seen["guess"] and (last["passed"], last["done"]) == (4, 4)
+        assert last["when"] >= seen["started"] - 60
         await settle(run)
 
     asyncio.run(go())

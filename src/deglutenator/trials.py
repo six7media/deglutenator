@@ -23,6 +23,7 @@ LONGEST = 600  # Seconds before a test is given up on, so one lost answer can't 
 SLOW = 180  # Seconds before the page says that a test is taking longer than usual.
 IN_A_ROW = 3  # Tests in a row without an answer from ChatGPT before the run stops.
 USUAL = 45  # Seconds for one test, until a run has shown the real figure.
+ENOUGH = 3  # Tests timed before an estimate stops being called a guess.
 CUT_OFF = "The app restarted, for example for an update."
 log = logging.getLogger(__name__)
 
@@ -59,7 +60,10 @@ class Trials:
             return
         old = self._report
         if not (carry_on and old.get("results")):
-            last = {"passed": self._passed(), "done": len(old["results"])} if old.get("results") else None
+            last = None
+            if old.get("results"):
+                day = old.get("finished") or old["started"]
+                last = {"passed": self._passed(), "done": len(old["results"]), "when": day}
             self._report = {"started": time.time(), "spent": 0.0, "results": [], "previous": last}
         self._report |= {"state": "running", "why": "", "total": len(self._jobs())}
         self._write()
@@ -92,6 +96,8 @@ class Trials:
             "failed": failed,
             "good": [entry for entry in results if entry["ok"]],
             "whole_run": spell(total * each),
+            "guess": len(timed) < ENOUGH,
+            "enough": ENOUGH,
         }
         view["left"] = max(view["total"] - done, 0)
         if self.running and self._now:
