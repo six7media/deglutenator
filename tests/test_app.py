@@ -136,7 +136,7 @@ def test_everything_is_locked_until_the_owner_signs_in(site: TestClient) -> None
         assert site.post(path, data={"text": "x"}, follow_redirects=False).status_code == 303
     assert site.post("/login", data={"password": "wrong password!"}).status_code == 401
     assert site.post("/login", data={"password": PASSWORD}).status_code == 200
-    assert "Your recipe" in site.get("/").text
+    assert "Drop your recipe" in site.get("/").text
 
 
 def test_setup_works_once_and_only_when_allowed(site: TestClient, tmp_path: Path) -> None:

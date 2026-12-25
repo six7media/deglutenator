@@ -19,22 +19,41 @@ def analysis(**changes: Any) -> Analysis:
         "is_recipe": True,
         "title": "Muffins",
         "dish": "muffins_quick_bread",
+        "styles": [],
         "needs": ["flour_structure", "eggs", "dairy"],
         "method": "oven",
         "oven_fahrenheit": 375,
         "egg_count": 2,
         "eggs_are_the_structure": False,
         "ingredients": ["2 cups flour", "2 eggs", "1/2 cup butter"],
+        "servings": 12,
+        "pieces": 12,
+        "piece_name": "muffins",
+        "pan": "muffin-12",
+        "volume_cups": 4,
     }
     return Analysis.model_validate({**base, **changes})
 
 
 def item(text: str, line: int = -1, changed: bool = False, **more: Any) -> dict[str, Any]:
-    return {"text": text, "source_line": line, "changed": changed, "was": "", "why": "", "rules": [], **more}
+    return {
+        "text": text,
+        "source_line": line,
+        "changed": changed,
+        "was": "",
+        "why": "",
+        "rules": [],
+        "brand": "",
+        **more,
+    }
 
 
-def step(text: str) -> dict[str, Any]:
-    return {"text": text, "changed": False, "why": "", "rules": []}
+def step(text: str, *uses: tuple[int, str]) -> dict[str, Any]:
+    used = [{"ingredient": index, "amount": amount} for index, amount in uses]
+    return {"text": text, "uses": used, "changed": False, "why": "", "rules": []}
+
+
+MIX = step("Whisk 2 cups flour blend, 2 eggs and 1/2 cup butter.", (0, "2 cups"), (1, "2 eggs"), (2, "1/2 cup"))
 
 
 GOOD = [
@@ -49,13 +68,19 @@ def recipe(**changes: Any) -> Conversion:
         "can_convert": True,
         "cannot_reason": "",
         "title": "Muffins",
-        "makes": "12",
+        "makes": "12 muffins",
+        "servings": 12,
+        "pieces": 12,
+        "pan": "a 12-cup muffin tin",
+        "twist": "",
+        "tools": [],
+        "choices": [],
         "method": "oven",
         "fahrenheit": 375,
         "time": "25 minutes",
         "ingredients": GOOD,
         "removed": [],
-        "steps": [step("Mix the flour, eggs and butter."), step("Bake for 25 minutes.")],
+        "steps": [MIX, step("Bake for 25 minutes.")],
         "notes": [],
     }
     return Conversion.model_validate({**base, **changes})

@@ -3,7 +3,9 @@
 import re
 from collections.abc import Iterable
 
+from . import amounts
 from .knowledge import Checks, Word
+from .pans import Plan
 from .schemas import Analysis, Conversion
 
 SPLIT = re.compile(r"\s(?:and|or|plus|with|then)\s|[+;/]")
@@ -38,25 +40,8 @@ def _flagged(text: str, words: list[Word], fine: list[str], steps_only: bool = F
 
 
 def _amount(text: str) -> float:
-    """The leading quantity: "1 1/2 cups" is 1.5."""
-    for symbol, plain in {
-        "½": " 1/2",
-        "¼": " 1/4",
-        "¾": " 3/4",
-        "⅓": " 1/3",
-        "⅔": " 2/3",
-        "⅛": " 1/8",
-    }.items():
-        text = text.replace(symbol, plain)
-    match = re.match(r"\s*((?:\d+(?:\.\d+)?)(?:\s*/\s*\d+)?)(?:\s+(\d+)\s*/\s*(\d+))?", text)
-    if not match:
-        return 0.0
-    first = match[1].replace(" ", "")
-    top, _, bottom = first.partition("/")
-    value = float(top) / (float(bottom) or 1.0) if bottom else float(first)
-    if match[2] and float(match[3]):
-        value += float(match[2]) / float(match[3])
-    return value
+    found = amounts.read(text)
+    return found.value if found else 0.0
 
 
 def _xanthan(recipe: Conversion) -> list[str]:
@@ -65,10 +50,10 @@ def _xanthan(recipe: Conversion) -> list[str]:
         return []
     if any("with xanthan" in i.text.lower() or "contains xanthan" in i.text.lower() for i in recipe.ingredients):
         return ["Xanthan gum is listed twice: once in the blend and once by itself."]
-    cups = sum(
-        _amount(i.text) for i in recipe.ingredients if re.search(r"\bcups?\b.*(flour|blend)", i.text.lower())
-    )
-    spoons = sum(_amount(t) * (3 if re.search(r"tbsp|tablespoon", t.lower()) else 1) for t in added)
+    # Amounts come back in teaspoons. Fresh pasta needs up to 1 tbsp of gum in just over 2 cups.
+    spoons = sum(_amount(text) for text in added)
+    flour = r"\bcups?\b.*(flour|blend|starch)"
+    cups = sum(_amount(i.text) for i in recipe.ingredients if re.search(flour, i.text.lower())) / 48
     if cups and spoons / cups > 2:
         return ["There is too much xanthan gum for the flour."]
     return []
@@ -110,6 +95,63 @@ def problems(
         found.append("The air fryer temperature should be lower than the oven's, and at most 400°F.")
     if not recipe.ingredients or not recipe.steps:
         found.append("The recipe has no ingredients or no steps.")
+    return found
+
+
+def _unit_total(texts: list[str], kind: str) -> float | None:
+    """The sum of the amounts, or None when one of them can't be compared."""
+    read = [amounts.read(text) for text in texts]
+    if any(a is None or a.kind != kind for a in read):
+        return None
+    return sum(a.value for a in read if a)
+
+
+def step_slips(recipe: Conversion) -> list[str]:
+    """Steps that leave out an amount, or whose amounts don't add up to the ingredient list."""
+    found: list[str] = []
+    used: dict[int, list[str]] = {}
+    for step in recipe.steps:
+        for use in step.uses:
+            if not 0 <= use.ingredient < len(recipe.ingredients):
+                found.append(f'A step points to an ingredient that doesn\'t exist: "{step.text}"')
+                continue
+            used.setdefault(use.ingredient, []).append(use.amount)
+            if amounts.plain(use.amount) not in amounts.plain(step.text):
+                found.append(f'This step should say "{use.amount}": "{step.text}"')
+    for index, item in enumerate(recipe.ingredients):
+        total = amounts.read(item.text)
+        if not total:
+            continue
+        if index not in used:
+            found.append(f'No step says how much to use of "{item.text}".')
+            continue
+        spent = _unit_total(used[index], total.kind)
+        if spent is not None and abs(spent - total.value) > 0.1 * total.value:
+            found.append(f'The amounts in the steps don\'t add up to "{item.text}".')
+    return found
+
+
+def size_slips(recipe: Conversion, analysis: Analysis, plan: Plan) -> list[str]:
+    """Signs that the recipe wasn't resized as planned."""
+    found: list[str] = []
+    for item in recipe.ingredients:
+        if item.changed or not 0 <= item.source_line < len(analysis.ingredients):
+            continue
+        before, after = amounts.read(analysis.ingredients[item.source_line]), amounts.read(item.text)
+        if not before or not after or before.kind != after.kind or not before.value:
+            continue
+        if before.kind == "count" and before.value * plan.scale < 4:
+            continue  # Whole eggs and onions get rounded.
+        if not 0.75 <= after.value / (before.value * plan.scale) <= 1.34:
+            found.append(
+                f'"{item.text}" should be about {plan.scale:g} times "{analysis.ingredients[item.source_line]}".'
+            )
+    for name, got, wanted in (
+        ("servings", recipe.servings, plan.servings),
+        ("pieces", recipe.pieces, plan.pieces),
+    ):
+        if plan.scale != 1 and wanted and abs(got - wanted) > max(1, 0.15 * wanted):
+            found.append(f"One batch should make {wanted} {name}, not {got}.")
     return found
 
 

@@ -4,6 +4,7 @@ import asyncio
 import contextlib
 import json
 import os
+import re
 import secrets
 import time
 from collections.abc import AsyncIterator
@@ -25,10 +26,13 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
-from . import engine, footer, images
+from . import amounts, engine, footer, images
 from .chatgpt import ChatGPT, ChatGPTError
 from .knowledge import METHODS, Knowledge
+from .pans import MATERIAL_NAMES
+from .schemas import Step
 from .vault import MIN_PASSWORD, Vault, WrongPassword
+from .wishes import Wishes
 
 HERE = Path(__file__).parent
 MAX_BODY = images.MAX_BYTES + 1024 * 1024
@@ -44,7 +48,23 @@ HEADERS = {
     "X-Robots-Tag": "noindex, nofollow",
     "Permissions-Policy": "geolocation=(), microphone=()",
 }
+SIZE_NAMES = {
+    "same": "As written", "half": "Half", "double": "Double", "triple": "Triple", "servings": "Servings",
+    "pieces": "Pieces",
+}  # fmt: skip
 templates = Jinja2Templates(directory=HERE / "templates")
+
+
+def amount_parts(step: Step) -> list[tuple[str, bool]]:
+    """A step's text cut into pieces, with True for each amount, so the page can make amounts stand out."""
+    found = sorted({use.amount for use in step.uses if amounts.read(use.amount)}, key=len, reverse=True)
+    if not found:
+        return [(step.text, False)]
+    cut = re.split("(" + "|".join(rf"(?<![\w/]){re.escape(text)}(?![\w/])" for text in found) + ")", step.text)
+    return [(text, text in found) for text in cut if text]
+
+
+templates.env.filters["amount_parts"] = amount_parts
 
 
 @dataclass
@@ -158,13 +178,16 @@ class Site:
         shared = {
             "inside": self.inside(request),
             "methods": METHOD_NAMES,
+            "sizes": SIZE_NAMES,
+            "pan_groups": self.knowledge.book.groups(),
+            "materials": MATERIAL_NAMES,
             "connected": self.chatgpt.connected,
             "footer": self.footer,
         }
         return templates.TemplateResponse(request, page, {**shared, **values}, status_code=status)
 
     def home(self, request: Request, status: int = 200, **values: Any) -> Response:
-        start = {"text": "", "vegan": False, "method": "same", "result": None, "error": "", "unsure": None}
+        start = {"text": "", "wishes": Wishes(), "result": None, "error": "", "unsure": None}
         return self.show(request, "home.html", status, **{**start, **values})
 
     def let_in(self, request: Request) -> Response:
@@ -231,19 +254,13 @@ class Site:
         if not self.inside(request):
             return RedirectResponse("/", 303)
         form = await request.form()
-        method = str(form.get("method", "same"))
-        chosen: dict[str, Any] = {
-            "text": str(form.get("text", "")),
-            "vegan": form.get("vegan") == "on",
-            "method": method if method in METHODS else "same",
-        }
+        wishes = Wishes.from_form(form, METHODS, {pan.id for pan in self.knowledge.book.pans})
+        chosen: dict[str, Any] = {"text": str(form.get("text", "")), "wishes": wishes}
         try:
             if request.url.path == "/photo":
                 return await self._photo(request, form.get("photo"), chosen)
             async with self.busy:
-                result = await engine.convert(
-                    self.chatgpt, self.knowledge, chosen["text"], chosen["vegan"], chosen["method"]
-                )
+                result = await engine.convert(self.chatgpt, self.knowledge, chosen["text"], wishes)
         except (ChatGPTError, images.BadPhoto) as error:
             return self.home(request, 400, **chosen, error=str(error))
         return self.home(request, **chosen, result=result)
@@ -305,11 +322,11 @@ class Site:
         out = self.settings.data / "last-test.json"
         for recipe in recipes:
             for vegan in (False, True):
-                method = recipe.get("method", "same")
+                wishes = Wishes(vegan=vegan, **{k: v for k, v in recipe.items() if k in Wishes.model_fields})
                 entry: dict[str, Any] = {"name": recipe["name"], "vegan": vegan}
                 try:
                     async with self.busy:
-                        result = await engine.convert(self.chatgpt, self.knowledge, recipe["text"], vegan, method)
+                        result = await engine.convert(self.chatgpt, self.knowledge, recipe["text"], wishes)
                     expected = recipe.get("vegan_expect" if vegan else "expect", "converted")
                     entry |= {
                         "ok": ("converted" if result.ok else "declined") == expected,

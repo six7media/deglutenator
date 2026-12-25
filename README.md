@@ -11,11 +11,15 @@ doesn't know a tested method for a dish, it says so instead of guessing.
 ## How it converts
 
 1. It reads the whole recipe and works out the dish and what the flour, eggs and dairy do in it.
-2. It picks the matching rules: your own techniques first, then published methods. Each published rule needs two
+2. It checks the batch size and pan you asked for. If they can't work, it picks better ones and says why.
+3. It picks the matching rules: your own techniques first, then published methods. Each published rule needs two
    independent sources.
-3. The AI rewrites the recipe using only those rules.
-4. Code checks the result for leftover gluten or animal products, lost ingredients and odd amounts. A recipe that
-   fails twice isn't shown.
+4. The AI rewrites the recipe using only those rules, with the amounts in every step. It can suggest products, but
+   only the ones in `knowledge/brands.yml`.
+5. Code checks the result for leftover gluten or animal products, lost ingredients and odd amounts. A recipe that
+   fails twice isn't shown. If the amounts in the steps still don't add up, it's shown with a warning.
+
+Tick "Make it fancy" for bolder flavors and advanced techniques that need special tools.
 
 Recipes and photos aren't saved.
 
@@ -41,9 +45,10 @@ true for your copy. To use a container, build the `Containerfile` and mount a vo
 
 Edit `knowledge/techniques.yml`, or point `DEGLUTENATOR_TECHNIQUES` at your own file, then restart. Your rules come
 before the published ones and can replace them. The file explains its format. `knowledge/style.md` sets how
-finished recipes are written, in plain English. Nobody can change either from the website.
+finished recipes are written, in plain English, and `knowledge/fancy.md` does the same for "Make it fancy".
+`knowledge/pans.yml` lists the pans, what they hold and what they suit. Nobody can change any of them from the website.
 
-After a change, use "Run the test recipes" in Settings. It converts the 20 recipes in `knowledge/test-recipes.yml`
+After a change, use "Run the test recipes" in Settings. It converts the 24 recipes in `knowledge/test-recipes.yml`
 with vegan off and on, using your plan.
 
 ## Check a change

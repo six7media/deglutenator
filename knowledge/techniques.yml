@@ -5,12 +5,15 @@
 #
 # Each entry:
 #   id        a short, unique name
-#   dishes    where it fits: any, or a list from cookies, cake, muffins_quick_bread, pancakes_waffles,
-#             pie_pastry, sauce_gravy_soup, breaded_fried, pasta_dish, savory_main, no_bake_dessert,
-#             yeast_bread, pizza, fresh_pasta, other
+#   dishes    where it fits: any, or a list of the Dish names in src/deglutenator/schemas.py
+#   styles    optional: only for these finer kinds of dish, from the Style names in the same file
+#   not_styles  optional: never for these
 #   needs     optional: only when the recipe has one of flour_structure, thickener, breading, pasta, eggs,
 #             dairy, oats, meat, hidden_gluten
-#   for       gluten, vegan, or a cooking method: oven, air_fryer, stovetop, slow_cooker
+#   for       gluten, vegan, fancy, size (a changed batch size), pan, or a cooking method: oven, air_fryer,
+#             stovetop, slow_cooker
+#   pans      with `for: pan` only: ids from pans.yml
+#   materials with `for: pan` only: light_metal, dark_metal, glass, silicone, cast_iron
 #   do        what to do, with amounts
 #   why       one line, shown to the cook
 #   replaces  optional: ids of published rules this one switches off
