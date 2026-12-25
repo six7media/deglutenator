@@ -2,19 +2,19 @@
 
 import asyncio
 import contextlib
-import json
 import os
 import re
 import secrets
 import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
 import httpx
-import yaml
+from markupsafe import Markup
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
@@ -30,7 +30,8 @@ from . import amounts, engine, footer, images
 from .chatgpt import ChatGPT, ChatGPTError
 from .knowledge import METHODS, Knowledge
 from .pans import MATERIAL_NAMES
-from .schemas import Step
+from .schemas import Result, Step
+from .trials import CUT_OFF, Trials
 from .vault import MIN_PASSWORD, Vault, WrongPassword
 from .wishes import Wishes
 
@@ -64,7 +65,14 @@ def amount_parts(step: Step) -> list[tuple[str, bool]]:
     return [(text, text in found) for text in cut if text]
 
 
+def when(moment: float) -> Markup:
+    """A date and time. The page's script rewrites it in the reader's own time zone."""
+    utc = datetime.fromtimestamp(moment, UTC)
+    return Markup('<time datetime="{}">{}</time>').format(utc.isoformat(), utc.strftime("%B %-d, %-I:%M %p UTC"))
+
+
 templates.env.filters["amount_parts"] = amount_parts
+templates.env.globals["when"] = when
 
 
 @dataclass
@@ -166,7 +174,7 @@ class Site:
         self.door = Door()
         self.busy = asyncio.Semaphore(2)
         self.unlocking = asyncio.Lock()
-        self.testing: asyncio.Task[None] | None = None
+        self.trials = Trials(settings.data / "last-test.json", settings.knowledge / "test-recipes.yml", self._test)
         self.cookie = "__Host-deglutenator" if settings.secure_cookie else "deglutenator"
 
     # Helpers
@@ -182,6 +190,7 @@ class Site:
             "pan_groups": self.knowledge.book.groups(),
             "materials": MATERIAL_NAMES,
             "connected": self.chatgpt.connected,
+            "testing": self.trials.running,
             "footer": self.footer,
         }
         return templates.TemplateResponse(request, page, {**shared, **values}, status_code=status)
@@ -243,6 +252,7 @@ class Site:
     async def logout(self, request: Request) -> Response:
         self.door.leave(request.cookies.get(self.cookie, ""))
         if not any(self.door.knows(token) for token in self.door.sessions):
+            self.trials.stop("You signed out, which locks your ChatGPT sign-in.")
             self.vault.close()
         response = RedirectResponse("/", 303)
         response.delete_cookie(self.cookie, path="/", secure=self.settings.secure_cookie, httponly=True)
@@ -277,13 +287,8 @@ class Site:
     # Settings
 
     def _settings(self, request: Request, status: int = 200, **values: Any) -> Response:
-        file = self.settings.data / "last-test.json"
-        report = json.loads(file.read_text("utf-8")) if file.exists() else None
-        running = bool(self.testing and not self.testing.done())
         base = {"email": self.chatgpt.account.get("email", ""), "link": "", "error": "", "notice": ""}
-        return self.show(
-            request, "settings.html", status, **{**base, "report": report, "running": running, **values}
-        )
+        return self.show(request, "settings.html", status, **{**base, **values})
 
     async def settings_page(self, request: Request) -> Response:
         return self._settings(request) if self.inside(request) else RedirectResponse("/", 303)
@@ -308,34 +313,32 @@ class Site:
             if not sure:
                 note += " OpenAI didn't confirm it, so also disconnect the app in ChatGPT settings."
             return self._settings(request, notice=note)
-        if action == "test":
-            if not self.testing or self.testing.done():
-                self.testing = asyncio.create_task(self._run_tests())
-            return RedirectResponse("/settings", 303)
         return self.show(request, "missing.html", 404)
 
-    async def _run_tests(self) -> None:
-        """Convert every test recipe, with vegan off and on, and keep a report."""
-        file = self.settings.knowledge / "test-recipes.yml"
-        recipes = yaml.safe_load(file.read_text("utf-8"))["recipes"]
-        report: dict[str, Any] = {"total": len(recipes) * 2, "started": time.time(), "results": []}
-        out = self.settings.data / "last-test.json"
-        for recipe in recipes:
-            for vegan in (False, True):
-                wishes = Wishes(vegan=vegan, **{k: v for k, v in recipe.items() if k in Wishes.model_fields})
-                entry: dict[str, Any] = {"name": recipe["name"], "vegan": vegan}
-                try:
-                    async with self.busy:
-                        result = await engine.convert(self.chatgpt, self.knowledge, recipe["text"], wishes)
-                    expected = recipe.get("vegan_expect" if vegan else "expect", "converted")
-                    entry |= {
-                        "ok": ("converted" if result.ok else "declined") == expected,
-                        "got": result.model_dump(),
-                    }
-                except ChatGPTError as error:
-                    entry |= {"ok": False, "got": {"message": str(error)}}
-                report["results"].append(entry)
-                out.write_text(json.dumps(report, ensure_ascii=False, indent=1), "utf-8")
+    # Recipe tests
+
+    async def _test(self, text: str, wishes: Wishes) -> Result:
+        async with self.busy:
+            return await engine.convert(self.chatgpt, self.knowledge, text, wishes)
+
+    async def tests_page(self, request: Request) -> Response:
+        if not self.inside(request):
+            return RedirectResponse("/", 303)
+        return self.show(request, "tests.html", t=self.trials.view())
+
+    async def tests_action(self, request: Request) -> Response:
+        if not self.inside(request):
+            return RedirectResponse("/", 303)
+        action = request.path_params["action"]
+        if action not in ("start", "resume", "stop"):
+            return self.show(request, "missing.html", 404)
+        if action == "stop":
+            self.trials.stop("You stopped it.")
+        elif self.chatgpt.connected:
+            self.trials.start(carry_on=action == "resume")
+        else:
+            return RedirectResponse("/settings", 303)
+        return RedirectResponse("/tests", 303)
 
     async def privacy(self, request: Request) -> Response:
         return self.show(request, "privacy.html")
@@ -353,8 +356,7 @@ def create_app(settings: Settings | None = None, http: httpx.AsyncClient | None 
     @contextlib.asynccontextmanager
     async def lifespan(app: Starlette) -> AsyncIterator[None]:
         yield
-        if site.testing:
-            site.testing.cancel()
+        site.trials.stop(CUT_OFF)
         await site.http.aclose()
 
     app = Starlette(
@@ -366,6 +368,8 @@ def create_app(settings: Settings | None = None, http: httpx.AsyncClient | None 
             Route("/convert", site.convert, methods=["POST"]),
             Route("/photo", site.convert, methods=["POST"]),
             Route("/settings", site.settings_page),
+            Route("/tests", site.tests_page),
+            Route("/tests/{action}", site.tests_action, methods=["POST"]),
             Route("/settings/{action}", site.settings_action, methods=["POST"]),
             Route("/privacy/", site.privacy),
             Route("/healthz", site.health),

@@ -33,9 +33,9 @@ body > header { background: #ffd100 var(--dots); border-bottom: 4px solid #111; 
 .berry { fill: #c8102e; }
 .name { display: block; font: 800 clamp(2.1rem, 5vw, 3.4rem)/.95 var(--display); text-transform: uppercase; letter-spacing: -.01em; }
 .tag { display: block; font-weight: 700; font-size: 1rem; margin-top: 2px; }
-nav { display: flex; gap: 2px; align-items: center; }
+nav { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; }
 nav a, .link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: #111; font: 700 1rem var(--body);
-  background: none; border: 0; text-decoration: none; cursor: pointer; }
+  background: none; border: 0; text-decoration: none; cursor: pointer; white-space: nowrap; }
 nav a:hover, .link:hover { background: #111; color: #fff; }
 main { padding-block: 32px 48px; display: grid; gap: 32px; }
 h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; margin: 0; }
@@ -107,6 +107,24 @@ button:disabled { opacity: .6; cursor: wait; }
 .error { margin: 0; border-left: 8px solid var(--danger); padding: 8px 12px; color: var(--danger); font-weight: 700; }
 .note { margin: 0; background: var(--note); border: 2px solid var(--line); padding: 10px 14px; }
 
+/* Recipe tests */
+nav .on { margin-left: 6px; padding: 0 8px; background: #c8102e; color: #fff; font-size: .9rem; }
+.tests .state { padding: 8px 14px; border: 2px solid var(--line); background: var(--soft); }
+.tests .state.running { background: #ffd100 var(--dots); color: #111; }
+.lost .busy, .lost #t-left, .lost .note, .lost form { display: none; }
+.tests .lost .state { background: var(--panel); color: var(--danger); }
+.tests .last { margin-top: 20px; }
+#tests { display: grid; gap: 16px; }
+#tests > * { margin: 0; }
+.bar progress { display: block; width: 100%; height: 26px; border: 2px solid var(--line); border-radius: 0; appearance: none; background: var(--panel); }
+.bar progress::-webkit-progress-bar { background: var(--panel); }
+.bar progress::-webkit-progress-value { background: var(--primary); }
+.bar progress::-moz-progress-bar { background: var(--primary); }
+.tests .stats { border: 2px solid var(--line); }
+.tests .stats div { flex-basis: 105px; }
+.results { list-style: none; padding: 0; }
+.results li { border-left: 8px solid var(--danger); padding-left: 12px; }
+
 /* The finished recipe */
 ul, ol { margin: 0; padding-left: 22px; }
 li { margin: 8px 0; overflow-wrap: anywhere; }
@@ -167,6 +185,7 @@ body > footer { border-top: 2px solid var(--line); padding-block: 12px; font-siz
   .wrap { padding-inline: 14px; }
   main { padding-block: 20px 36px; gap: 24px; }
   .mark { width: 42px; } .brand { gap: 10px; }
+  nav a, .link { padding-inline: 8px; }
   .toggles, .pair { grid-template-columns: minmax(0, 1fr); }
   .panel, .paper, .options, .plain-card, .title, .ingredients, .method { padding: 18px; }
   .callout, .foot { padding-inline: 18px; }

@@ -216,6 +216,22 @@ rules:
     sources:
       - {name: Healthline, url: "https://www.healthline.com/nutrition/buttermilk-substitutes"}
       - {name: Tasting Table, url: "https://www.tastingtable.com/1677174/vegan-buttermilk-soy-milk/"}
+  - id: vegan-cream
+    dishes: [any]
+    needs: [dairy]
+    for: vegan
+    do: >-
+      Replace heavy cream with the same amount of canned, unsweetened, full-fat coconut milk, shaken first, and simmer
+      the soup or sauce for 5 minutes after adding it. It adds a light coconut taste. For a milder one, use cashew
+      cream: soak 1 cup raw cashews in water for 2 hours, drain them and blend with 3/4 cup water until smooth. To
+      whip cream, chill a can overnight and whip only the solid part. Don't use light coconut milk, which is thin, or
+      cream of coconut, which is sweetened.
+    why: Full-fat coconut milk and cashews have the fat that makes a soup or sauce creamy.
+    sources:
+      - {name: Healthline, url: "https://www.healthline.com/nutrition/heavy-cream-substitutes"}
+      - {name: Medical News Today, url: "https://www.medicalnewstoday.com/articles/323822.php"}
+      - {name: Food52 on Salon, url: "https://www.salon.com/2023/03/04/8-heavy-cream-substitutes-for-cooking-and-baking_partner/"}
+      - {name: It Doesn't Taste Like Chicken, url: "https://itdoesnttastelikechicken.com/vegan-cream-of-mushroom-soup/"}
   - id: air-fryer
     dishes: [cookies, brownies_bars, cake, cheesecake_custard, muffins_quick_bread, biscuits_scones, breaded_fried,
       savory_main, casserole, crumble_cobbler]
@@ -405,8 +421,23 @@ rules:
     sources:
       - {name: Mama Knows Gluten Free, url: "https://www.mamaknowsglutenfree.com/easy-gluten-free-bread/"}
       - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/recipes/gluten-free-sorghum-sandwich-bread-recipe"}
+  - id: vegan-filled-rolls
+    dishes: [yeast_bread]
+    styles: [filled_rolls]
+    for: vegan
+    do: >-
+      For rolls without egg or dairy, use this dough in place of the one with an egg. Per 2 1/2 cups of a 1-to-1
+      gluten-free blend that already has xanthan gum, use 1 cup warm unsweetened plant milk, 4 tbsp melted vegan butter,
+      2 1/4 tsp active dry yeast, 2 tsp baking powder, and 1 tbsp ground flaxseed soaked in 3 tbsp water. Don't add more
+      gum. Mix it just until it forms a soft ball. Let it rise for 1 hour. Press, fill, roll up in parchment, chill and
+      slice it as usual, let the rolls rise 1 hour more, and bake at 350°F for 20 to 25 minutes.
+    why: Two bakers use this same flour, milk and butter with no egg. Flaxseed binds the dough and baking powder adds lift.
+    sources:
+      - {name: Delightful Adventures, url: "https://delightfuladventures.com/vegan-gluten-free-cinnamon-rolls/"}
+      - {name: Broma Bakery, url: "https://bromabakery.com/gluten-free-vegan-cinnamon-rolls/"}
   - id: vegan-bread-psyllium
     dishes: [yeast_bread, pizza]
+    not_styles: [filled_rolls]
     for: vegan
     do: >-
       Hold an egg-free dough together with about 1 1/2 tbsp powdered psyllium husk per 3 1/2 cups (454 g) flour.

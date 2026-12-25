@@ -21,11 +21,8 @@
 <form method="post" action="/settings/connect"><button class="go">Connect ChatGPT</button></form>
 {% endif %}
 {% if connected %}
-<h2>Test the techniques</h2>
-<p>Converts every test recipe, with vegan off and on. It uses your ChatGPT plan and takes a while.</p>
-{% if report %}<p>{% if running %}Running: {% else %}Last run: {% endif %}{{ report.results | selectattr("ok") | list | length }} passed of {{ report.results | length }} finished, {{ report.total }} in all.</p>
-{% set failed = report.results | rejectattr("ok") | list %}{% if failed %}<ul>{% for item in failed %}<li>{{ item.name }}{% if item.vegan %}, vegan{% endif %}: {{ item.got.message or "converted, but shouldn't have been" }}</li>{% endfor %}</ul>{% endif %}{% endif %}
-<form method="post" action="/settings/test"><button class="plain"{% if running %} disabled{% endif %}>Run the test recipes</button></form>
+<h2>Recipe tests</h2>
+<p>Check that the rules still work on every built-in recipe. <a href="/tests">Open the recipe tests</a></p>
 {% endif %}
 </section>
 {% endblock %}

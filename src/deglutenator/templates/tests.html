@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Recipe tests: The Deglutenator{% endblock %}
+{% macro named(item) %}{{ item.name }}{% if item.vegan %}, vegan{% endif %}{% endmacro %}
+{% macro start(label, action="start", look="go") %}<form method="post" action="/tests/{{ action }}"><button class="{{ look }}" data-wait="Starting">{{ label }}</button></form>{% endmacro %}
+{% macro score() %}
+<div class="bar"><progress id="t-bar" max="{{ t.total }}" value="{{ t.done }}" aria-label="Tests finished">{{ t.done }} of {{ t.total }}</progress></div>
+<dl class="stats" id="t-stats"><div><dt>Finished</dt><dd>{{ t.done }} of {{ t.total }}</dd></div><div><dt>Passed</dt><dd>{{ t.passed }}</dd></div><div><dt>Failed</dt><dd>{{ t.failed | length }}</dd></div>{% if t.left %}<div><dt>To go</dt><dd>{{ t.left }}</dd></div>{% endif %}</dl>
+{% endmacro %}
+{% block main %}
+<section class="panel narrow tests">
+<h1>Recipe tests</h1>
+<p>This converts {{ t.recipes }} built-in recipes twice each, first gluten-free and then vegan as well. That makes {{ t.recipes * 2 }} tests. Run it after the rules change, to see if anything broke.</p>
+<div id="tests" data-state="{{ t.state }}">
+<h2 class="state {{ t.state }}" id="t-state">{% if t.state == "running" %}Running now{% elif t.state == "stopped" %}Stopped early{% elif t.state == "finished" %}{% if t.failed %}Finished: {{ t.failed | length }} failed{% else %}Finished: all passed{% endif %}{% else %}Not run yet{% endif %}</h2>
+{% if t.state == "running" %}
+<p class="meta" id="t-fresh"><a href="/tests">Refresh</a> to see the latest count.</p>
+<div class="busy"><svg viewBox="0 0 60 66" aria-hidden="true"><path class="top" d="M10 34C1 31 4 19 13 20 14 7 28 2 34 10 46 7 51 14 48 21 58 22 58 33 50 34z"/><path class="cup" d="M12 34h36l-5 28H17z"/></svg>
+<p id="t-now">{% if t.now %}Test {{ t.done + 1 }}: {{ named(t.now) }}<small>{% if t.slow %}{{ t.busy_for }} so far, which is longer than usual. The app gives up on a test after 10 minutes and moves on.{% else %}{{ t.busy_for }} so far{% endif %}</small>{% else %}Getting ready{% endif %}</p></div>
+{{ score() }}
+<p id="t-left">{% if t.time_left %}About {{ t.time_left }} left{% if t.guess %}, which is a guess until {{ t.enough }} tests are timed{% endif %}.{% endif %} Started at {{ when(t.started) }}.</p>
+<p class="note">You can close this page, and the tests keep going. Signing out stops them, unless you're also signed in somewhere else.</p>
+<form method="post" action="/tests/stop"><button class="plain" data-wait="Stopping">Stop the tests</button></form>
+{% elif t.state == "stopped" %}
+<p class="error">{{ t.why }}</p>
+{{ score() }}
+{% if t.done %}<p>What finished is saved, so you can do only the {{ t.left }} that are left.</p>
+<div class="actions">{{ start("Carry on", "resume") }}{{ start("Start over", look="plain") }}</div>{% else %}{{ start("Try again") }}{% endif %}
+{% elif t.state == "finished" %}
+{{ score() }}
+<p>{% if t.finished %}Finished {{ when(t.finished) }}{% if t.took %}, after {{ t.took }} of testing{% endif %}.{% else %}Started {{ when(t.started) }}.{% endif %}</p>
+{% endif %}
+{% if t.previous %}<p class="meta">The run before this one, {{ when(t.previous.when) }}, passed {{ t.previous.passed }} of the {{ t.previous.done }} tests it finished.</p>{% endif %}
+<div id="t-results">
+{% if t.failed %}<h3>Failed</h3><ul class="results">{% for item in t.failed %}<li><strong>{{ named(item) }}</strong><small>{{ item.why or "No reason was given." }}</small>{% for problem in item.problems or [] %}<small>{{ problem }}</small>{% endfor %}</li>{% endfor %}</ul>{% endif %}
+{% if t.good %}<details id="t-good"><summary>Passed ({{ t.good | length }})</summary><ul>{% for item in t.good %}<li>{{ named(item) }}{% if item.expected == "declined" %}<small>Turned down, as it should be</small>{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+</div>
+{% if t.state in ("never", "finished") %}
+<p>A full run takes about {{ t.whole_run }}{% if t.guess %} (a guess, until some tests are timed){% endif %} and uses your ChatGPT plan.{% if t.state == "finished" %} It replaces the results above.{% endif %}</p>
+{% if connected %}{{ start("Run all " ~ t.recipes * 2 ~ " tests" if t.state == "never" else "Run them all again") }}{% else %}<p><a href="/settings">Connect ChatGPT</a> first.</p>{% endif %}
+{% endif %}
+</div>
+<p role="status" class="hidden" id="t-says"></p>
+<p class="meta last">A pass means the recipe got through every check in the app. It doesn't mean anyone has cooked it.</p>
+</section>
+{% endblock %}

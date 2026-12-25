@@ -1,5 +1,6 @@
 """The whole site against a stand-in for OpenAI: password, sign-in, photo, conversion."""
 
+import asyncio
 import io
 import json
 import time
@@ -132,7 +133,7 @@ def test_everything_is_locked_until_the_owner_signs_in(site: TestClient) -> None
     site.cookies.clear()
     assert "Paste the recipe" not in site.get("/").text
     assert "Connect ChatGPT" not in site.get("/settings").text
-    for path in ("/convert", "/photo", "/settings/connect", "/settings/test"):
+    for path in ("/convert", "/photo", "/settings/connect", "/tests/start"):
         assert site.post(path, data={"text": "x"}, follow_redirects=False).status_code == 303
     assert site.post("/login", data={"password": "wrong password!"}).status_code == 401
     assert site.post("/login", data={"password": PASSWORD}).status_code == 200
@@ -244,6 +245,23 @@ def test_an_expired_or_made_up_session_is_refused(site: TestClient) -> None:
     assert "Your recipe" not in site.get("/").text
     site.cookies.set("deglutenator", "made-up")
     assert "Your recipe" not in site.get("/").text
+
+
+def test_the_recipe_tests_run_from_their_own_page(site: TestClient, openai: OpenAI) -> None:
+    set_up(site)
+    assert "Connect ChatGPT</a> first" in site.get("/tests").text
+    connect(site, openai)
+    assert "Not run yet" in site.get("/tests").text
+    site.app.state.site.busy = asyncio.Semaphore(0)  # type: ignore[attr-defined]  # Holds the first test.
+    page = site.post("/tests/start", data={"x": "1"}).text
+    assert "Running now" in page and "Stop the tests" in page and 'class="on">running' in page
+    page = site.post("/tests/stop", data={"x": "1"}).text
+    assert "Stopped early" in page and "You stopped it." in page and "Try again" in page
+    assert site.post("/tests/nope", data={"x": "1"}).status_code == 404
+    site.post("/tests/resume", data={"x": "1"})
+    site.post("/logout", data={"x": "1"})
+    site.post("/login", data={"password": PASSWORD})
+    assert "You signed out" in site.get("/tests").text
 
 
 def test_health_and_headers(site: TestClient) -> None:
