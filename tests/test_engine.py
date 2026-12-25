@@ -57,6 +57,13 @@ def test_it_declines_instead_of_guessing(knowledge: Knowledge) -> None:
     assert "couldn't find a recipe" in run(knowledge, Fake(analysis(is_recipe=False))).message
 
 
+def test_eggs_are_noticed_even_when_the_ai_forgets(knowledge: Knowledge) -> None:
+    """Without this, the vegan egg rules never reach the AI and it turns the recipe down."""
+    model = Fake(analysis(needs=["flour_structure"]), recipe(can_convert=False))
+    run(knowledge, model, vegan=True)
+    assert all(rule in model.asked[1][0]["text"] for rule in ("vegan-egg-binder", "vegan-butter"))
+
+
 def test_text_problems_are_caught_before_any_request(knowledge: Knowledge) -> None:
     for text in ("  ", "x" * 12_001, "[unclear] cups flour"):
         assert not run(knowledge, Fake(), text=text).ok

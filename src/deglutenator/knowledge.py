@@ -105,6 +105,7 @@ class Temperature(BaseModel):
 
 class Checks(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    needs: dict[Need, list[str]]
     gluten: list[Word]
     gluten_ok: list[str]
     animal: list[Word]

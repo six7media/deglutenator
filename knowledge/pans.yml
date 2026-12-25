@@ -3,7 +3,7 @@
 #
 # cups is the volume to the brim. Sources, cross-checked: https://joyofbaking.com/printpages/PanSizesprint.html,
 # https://sallysbakingaddiction.com/cake-pan-sizes/ and https://www.almanac.com/content/pan-sizes. They disagree on
-# 11x7 (6 to 10 cups), so this uses the middle. Pots and skillets are their usual sizes.
+# 11x7 (6 to 10 cups), so this uses the middle. The 7 and 8-inch springforms are worked out from the 9-inch one. Pots and skillets are their usual sizes.
 
 # How full a pan should be, as a share of the brim: [too empty below this, too full above this].
 # Two-thirds is the usual limit for cake: https://sallysbakingaddiction.com/cake-pan-sizes/
@@ -54,6 +54,8 @@ pans:
   - {id: round-6, name: 6-inch round cake pan, group: Cake pans, cups: 4, most: 4, dishes: [cake, cheesecake_custard, brownies_bars, yeast_bread], methods: [oven, air_fryer]}
   - {id: round-8, name: 8-inch round cake pan, group: Cake pans, cups: 6, most: 4, dishes: [cake, brownies_bars, muffins_quick_bread, biscuits_scones, yeast_bread]}
   - {id: round-9, name: 9-inch round cake pan, group: Cake pans, cups: 8, most: 4, dishes: [cake, brownies_bars, muffins_quick_bread, biscuits_scones, yeast_bread, pizza]}
+  - {id: springform-7, name: 7-inch springform pan, group: Cake pans, cups: 6, most: 2, dishes: [cake, cheesecake_custard, no_bake_dessert], methods: [oven, air_fryer]}
+  - {id: springform-8, name: 8-inch springform pan, group: Cake pans, cups: 8, most: 2, dishes: [cake, cheesecake_custard, no_bake_dessert]}
   - {id: springform-9, name: 9-inch springform pan, group: Cake pans, cups: 10, most: 2, dishes: [cake, cheesecake_custard, pie_pastry, no_bake_dessert]}
   - {id: tube-10, name: 10-inch tube pan, group: Cake pans, cups: 16, most: 1, dishes: [cake]}
   - {id: bundt, name: 12-cup Bundt pan, group: Cake pans, cups: 12, most: 1, dishes: [cake, muffins_quick_bread, yeast_bread]}
@@ -80,6 +82,6 @@ pans:
   - {id: skillet-12, name: 12-inch oven-safe skillet, group: Skillets and pots, cups: 11, most: 1, dishes: [casserole, pasta_dish, savory_main, breaded_fried, battered_fried, pizza, pancakes_waffles, sauce_gravy_soup], methods: [oven, stovetop]}
   - {id: dutch-oven, name: 5½-quart Dutch oven, group: Skillets and pots, cups: 22, most: 1, dishes: [savory_main, sauce_gravy_soup, pasta_dish, casserole, yeast_bread, breaded_fried, battered_fried, fresh_pasta], methods: [oven, stovetop]}
   - {id: saucepan-3, name: 3-quart saucepan, group: Skillets and pots, cups: 12, most: 1, dishes: [sauce_gravy_soup, pasta_dish, fresh_pasta], methods: [stovetop]}
-  - {id: air-7, name: 7-inch air fryer cake pan, group: For the air fryer, cups: 6, most: 1, dishes: [cake, brownies_bars, cheesecake_custard, muffins_quick_bread, casserole, pasta_dish, savory_main, crumble_cobbler, pie_pastry, pizza, yeast_bread], methods: [air_fryer]}
+  - {id: air-7, name: 7-inch air fryer cake pan, group: For the air fryer, cups: 6, most: 1, dishes: [cake, brownies_bars, cheesecake_custard, muffins_quick_bread, casserole, pasta_dish, savory_main, crumble_cobbler, pie_pastry, pizza, yeast_bread], methods: [air_fryer], rounds: 2}
   - {id: air-basket, name: air fryer basket, group: For the air fryer, cups: 0, most: 1, dishes: [breaded_fried, savory_main, cookies, biscuits_scones], methods: [air_fryer]}
   - {id: air-cups, name: silicone muffin cup, group: For the air fryer, cups: 0.5, most: 6, dishes: [muffins_quick_bread, cake, brownies_bars, cheesecake_custard], methods: [air_fryer], each: "{}", air: 6, rounds: 4}

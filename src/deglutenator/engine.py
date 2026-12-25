@@ -36,10 +36,11 @@ ANALYSE = f"""You study a recipe before someone converts it to gluten-free. Read
   muffins_quick_bread. Yeast doughnuts, croissants and laminated doughs are other. A savory dish that fits nothing
   else is savory_main.
 - styles: every finer kind that clearly applies, or an empty list. make_ahead only when the recipe is meant to be
-  frozen. single_crust when a pie or tart has no top crust.
+  frozen. filled_rolls for a yeast dough rolled around a filling, such as cinnamon rolls. single_crust when a pie
+  or tart has no top crust.
 - needs: what matters in this recipe. flour_structure when wheat flour builds the baked item, thickener when it
   only thickens a liquid, breading when it coats food, pasta for dried pasta, hidden_gluten for soy sauce, malt,
-  beer and similar.
+  beer and similar. eggs, dairy, meat (fish too) and oats whenever the recipe has any.
 - method: the main way it is cooked. oven_fahrenheit: the oven temperature in °F, or 0.
 - eggs_are_the_structure: true for angel food cake, souffle, custard, quiche, meringue, choux, fresh egg pasta and
   similar.
@@ -61,8 +62,8 @@ How to decide:
 1. Read the whole recipe and work out what each ingredient does in this dish before changing it.
 2. Follow the supplied rules. HOUSE rules win over PUBLISHED rules. Use only rules that fit this recipe.
 3. Adjust everything a change affects: liquid, resting, pan, temperature, time and signs of doneness.
-4. If the rules don't give you a method that works, set can_convert to false and explain in cannot_reason. Don't
-   guess.
+4. If the rules don't give you a method that works, set can_convert to false. Don't guess. In cannot_reason, tell
+   the cook why in at most 2 short, plain sentences, and what to try instead. Don't mention the rules.
 
 Size and dish:
 - The app has already checked the cook's size and dish. Follow `size` and `dish` exactly. Multiply every original
@@ -162,6 +163,7 @@ async def convert(model: Model, knowledge: Knowledge, text: str, wishes: Wishes)
     analysis = await model.ask(ANALYSE + _pans(knowledge), [_text(text)], Analysis)
     if not analysis.is_recipe or not analysis.ingredients:
         return stop("I couldn't find a recipe in that text. Include the ingredients and the steps.")
+    analysis.needs += [need for need in checks.needs(analysis, knowledge.checks) if need not in analysis.needs]
     dish = analysis.dish.replace("_", " ")
     if not knowledge.covers(analysis.dish):
         return stop(f"I don't have a tested method for this kind of recipe yet ({dish}), so I won't guess.")

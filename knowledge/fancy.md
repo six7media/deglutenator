@@ -14,6 +14,6 @@ the gluten, vegan and safety rules still hold.
   fully, with temperatures, times and what to look for, because the cook may be new to it.
 - Special tools are welcome: stand mixer, kitchen torch, digital thermometer, pasta machine, piping bag, immersion
   circulator, mandoline, microplane, smoker box. List every special tool in `tools`.
-- Give a plating or finishing step.
+- Give a plating or finishing step. Put every garnish in the ingredient list.
 - Say where to find an unusual ingredient, and an easier stand-in, in the notes.
 - Put the flavor idea in `twist`, in one sentence of at most 20 words.

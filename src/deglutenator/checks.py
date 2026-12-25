@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from . import amounts
 from .knowledge import Checks, Word
 from .pans import Plan
-from .schemas import Analysis, Conversion
+from .schemas import Analysis, Conversion, Need
 
 SPLIT = re.compile(r"\s(?:and|or|plus|with|then)\s|[+;/]")
 
@@ -17,6 +17,12 @@ def _word(term: str) -> str:
 
 def has(text: str, terms: Iterable[str]) -> list[str]:
     return [term for term in terms if re.search(_word(term), text, re.IGNORECASE)]
+
+
+def needs(analysis: Analysis, checks: Checks) -> list[Need]:
+    """The eggs, dairy and meat the ingredients plainly contain."""
+    text = " ; ".join(analysis.ingredients)
+    return [need for need, words in checks.needs.items() if has(text, words)]
 
 
 def _flagged(text: str, words: list[Word], fine: list[str], steps_only: bool = False) -> set[str]:

@@ -48,7 +48,7 @@ before the published ones and can replace them. The file explains its format. `k
 finished recipes are written, in plain English, and `knowledge/fancy.md` does the same for "Make it fancy".
 `knowledge/pans.yml` lists the pans, what they hold and what they suit. Nobody can change any of them from the website.
 
-After a change, use "Run the test recipes" in Settings. It converts the 24 recipes in `knowledge/test-recipes.yml`
+After a change, use "Run the test recipes" in Settings. It converts the 27 recipes in `knowledge/test-recipes.yml`
 with vegan off and on, using your plan.
 
 ## Check a change

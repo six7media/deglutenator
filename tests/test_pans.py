@@ -86,6 +86,17 @@ def test_a_smaller_batch_keeps_its_depth(knowledge: Knowledge) -> None:
     assert plan(knowledge, wishes={"size": "half"}, **CAKE).pan_text == "a 9-inch round cake pan"
 
 
+def test_a_half_cheesecake_gets_a_smaller_springform(knowledge: Knowledge) -> None:
+    whole = {**CAKE, "dish": "cheesecake_custard", "styles": [], "pan": "springform-9", "pan_count": 1}
+    assert plan(knowledge, wishes={"size": "half"}, **{**whole, "volume_cups": 7.5}).pan == "springform-7"
+
+
+def test_a_big_crisp_cooks_in_rounds_in_the_air_fryer(knowledge: Knowledge) -> None:
+    crisp = {**CAKE, "dish": "crumble_cobbler", "styles": [], "pan": "square-8", "pan_count": 1, "volume_cups": 8}
+    got = plan(knowledge, "air_fryer", **crisp)
+    assert got.pan == "air-7" and "2 rounds" in got.notes[0]
+
+
 def test_the_recipes_own_pans_are_trusted(knowledge: Knowledge) -> None:
     """A mounded pie holds more than its plate, and that isn't a reason to bake two."""
     pie: dict[str, Any] = {

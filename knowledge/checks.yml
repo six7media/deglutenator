@@ -13,6 +13,11 @@ gluten:
       stuffing, pancake mix, cake mix, brownie mix]
     unless: [gluten-free, gluten free]
     steps: false
+# What makes a rule marked `needs: [eggs]`, `[dairy]` or `[meat]` fit a recipe, in case the AI forgets to say so.
+needs:
+  eggs: [egg, egg white, egg yolk, yolk]
+  dairy: [milk, buttermilk, butter, cream, half-and-half, cheese, parmesan, mozzarella, cheddar, feta, ricotta, yogurt]
+  meat: [chicken, beef, steak, chuck, pork, bacon, ham, turkey, lamb, veal, sausage, fish, cod, salmon, tuna, shrimp, crab]
 # Naturally gluten-free, or not food, though they contain a flagged word.
 gluten_ok: [rice flour, corn flour, almond flour, coconut flour, chickpea flour, tapioca flour, potato flour,
   sorghum flour, buckwheat flour, cassava flour, corn tortilla, rice noodle]
