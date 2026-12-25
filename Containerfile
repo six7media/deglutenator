@@ -10,6 +10,7 @@ FROM docker.io/library/python:3.12-slim-trixie@sha256:d348349087e79cfc52b4a3eda3
 WORKDIR /app
 COPY --from=build /app/.venv .venv
 COPY knowledge knowledge
+COPY footer.json ./
 RUN useradd --uid 10001 --no-create-home cook && mkdir /data && chown cook /data
 ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     HOST=0.0.0.0 PORT=8000 DEGLUTENATOR_DATA=/data DEGLUTENATOR_KNOWLEDGE=/app/knowledge

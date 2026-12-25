@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "mode": "standard",
+  "company": {
+    "name": "six7 Media LLC",
+    "url": "https://six7media.net/"
+  },
+  "license": "Free & open-source GPLv3 project",
+  "contact": "contact@six7media.net",
+  "privacy": "privacy/",
+  "repositories": [
+    {
+      "name": "deglutenator",
+      "url": "https://github.com/six7media/deglutenator",
+      "public": true
+    }
+  ],
+  "override": null
+}

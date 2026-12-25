@@ -2,6 +2,7 @@
 
 import io
 import json
+import os
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -16,6 +17,7 @@ from PIL import Image
 from starlette.testclient import TestClient
 
 from deglutenator.app import Settings, create_app
+from deglutenator.footer import read
 from deglutenator.schemas import Transcript
 
 from .conftest import ROOT, analysis, recipe
@@ -101,7 +103,13 @@ def openai() -> OpenAI:
 
 @pytest.fixture
 def site(tmp_path: Path, openai: OpenAI) -> Iterator[TestClient]:
-    settings = Settings(data=tmp_path, knowledge=ROOT / "knowledge", allow_setup=True, secure_cookie=False)
+    settings = Settings(
+        data=tmp_path,
+        knowledge=ROOT / "knowledge",
+        allow_setup=True,
+        secure_cookie=False,
+        footer=ROOT / "footer.json",
+    )
     http = httpx.AsyncClient(transport=httpx.MockTransport(openai))
     with TestClient(create_app(settings, http), headers=ORIGIN) as client:
         yield client
@@ -246,3 +254,29 @@ def test_health_and_headers(site: TestClient) -> None:
     assert "default-src 'none'" in answer.headers["content-security-policy"]
     assert "noindex" in answer.headers["x-robots-tag"]
     assert site.get("/nope").status_code == 404
+
+
+def test_every_page_has_the_standard_footer(site: TestClient) -> None:
+    set_up(site)
+    for path in ("/", "/settings", "/privacy", "/nope"):
+        page = site.get(path).text
+        footer = page.split("data-site-footer>")[1].split("</footer>")[0]
+        assert '<a href="https://six7media.net/">six7 Media LLC</a> <span class="dot">·</span> ' in footer
+        assert (
+            '<a href="https://github.com/six7media/deglutenator">Free &amp; open-source GPLv3 project</a>'
+            in footer
+        )
+        assert "contact@six7media.net</a>" in footer and '<a href="/privacy">Privacy</a>' in footer
+        assert "Always read labels" in page
+
+
+def test_privacy_can_be_read_without_signing_in(site: TestClient) -> None:
+    assert "<title>Privacy" in site.get("/privacy").text
+
+
+def test_without_git_the_footer_shows_the_files_date(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    copy = tmp_path / "footer.json"
+    copy.write_bytes((ROOT / "footer.json").read_bytes())
+    os.utime(copy, (1790000000, 1790000000))
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    assert read(copy).day == "September 21, 2026"

@@ -33,7 +33,8 @@ Open <http://127.0.0.1:8000>, set a password, then connect ChatGPT in Settings. 
 sign-in and can't be recovered. After setup, leave out `DEGLUTENATOR_SETUP=1`.
 
 Each copy is for one person on their own plan. OpenAI's terms don't let you share your plan with visitors.
-`.env.example` lists every setting. To use a container, build the `Containerfile` and mount a volume at `/data`.
+The footer and privacy page name who runs the site: put yourself in
+`footer.json`. `.env.example` lists every setting. To use a container, build the `Containerfile` and mount a volume at `/data`.
 
 ## Teach it your techniques
 
