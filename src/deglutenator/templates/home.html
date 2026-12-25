@@ -1,47 +1,74 @@
 {% extends "base.html" %}
 {% macro because(item) %}{% if item.why %}<small>{% if item.was %}Was: {{ item.was }}. {% endif %}{{ item.why }}</small>{% endif %}{% endmacro %}
+{% macro chips(name, options, chosen) %}<div class="chips">{% for value, label in options.items() %}<label class="chip"><input type="radio" name="{{ name }}" value="{{ value }}"{% if chosen == value %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>{% endmacro %}
+{% macro stat(name, value) %}{% if value %}<div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>{% endif %}{% endmacro %}
 {% block main %}
 <h1 class="hidden">Convert a recipe</h1>
-<div class="columns{% if result %} done{% endif %}">
-<form class="panel" method="post" action="/convert" enctype="multipart/form-data" id="recipe">
-<h2>Your recipe</h2>
+{% if result and result.ok %}{% set r = result.recipe %}
+<article class="card" id="result" tabindex="-1">
+<header class="title{% if result.fancy %} fancy{% endif %}">
+<p class="tags"><span>Gluten-free</span>{% if result.vegan %}<span>Vegan</span>{% endif %}{% if result.fancy %}<span>Fancy</span>{% endif %}</p>
+<h2>{{ r.title }}</h2>
+{% if r.twist %}<p class="twist">{{ r.twist }}</p>{% endif %}
+</header>
+<dl class="stats">{{ stat("Makes", r.makes) }}{{ stat("Cook", methods.get(r.method)) }}{{ stat("Heat", r.fahrenheit ~ "°F" if r.fahrenheit) }}{{ stat("Time", r.time) }}{{ stat("Pan", r.pan) }}</dl>
+{% if result.changes %}<section class="callout swaps"><h3>I made {{ "a better choice" if result.changes | length == 1 else "some better choices" }} for you</h3>
+<ul>{% for change in result.changes %}<li><span class="swap"><s>{{ change.asked }}</s> <span aria-hidden="true">→</span><span class="hidden">became</span> <strong>{{ change.used }}</strong></span> {{ change.why }}</li>{% endfor %}</ul></section>{% endif %}
+{% if result.size_notes %}<section class="callout"><ul>{% for note in result.size_notes %}<li>{{ note }}</li>{% endfor %}</ul></section>{% endif %}
+{% if result.cautions %}<section class="callout careful"><h3>Double-check these amounts</h3><ul>{% for note in result.cautions %}<li>{{ note }}</li>{% endfor %}</ul></section>{% endif %}
+<div class="cook">
+<section class="ingredients"><h3>Ingredients</h3>
+<ul class="ticks">{% for item in r.ingredients %}<li{% if item.changed %} class="changed"{% endif %}><label><input type="checkbox"><span>{{ item.text }}</span></label>{{ because(item) }}{% if item.brand %}<small class="pick">Try <a href="{{ result.brands[item.brand] }}" rel="noreferrer" target="_blank">{{ item.brand }}</a></small>{% endif %}</li>{% endfor %}</ul>
+{% if r.removed %}<p class="meta">Left out: {% for gone in r.removed %}{{ gone.why }}{% if not loop.last %} {% endif %}{% endfor %}</p>{% endif %}
+{% if r.tools %}<h3>Special tools</h3><ul class="tools">{% for tool in r.tools %}<li>{{ tool }}</li>{% endfor %}</ul>{% endif %}
+</section>
+<section class="method"><h3>Method</h3>
+<ol class="steps">{% for step in r.steps %}<li{% if step.changed %} class="changed"{% endif %}><label><input type="checkbox"><span>{% for text, amount in step | amount_parts %}{% if amount %}<b>{{ text }}</b>{% else %}{{ text }}{% endif %}{% endfor %}</span></label>{{ because(step) }}</li>{% endfor %}</ol>
+{% if r.notes or result.reminders %}<h3>Good to know</h3>
+<ul class="notes">{% for note in result.reminders + r.notes %}<li>{{ note }}</li>{% endfor %}</ul>{% endif %}
+</section>
+</div>
+<div class="foot">
+{% if result.sources %}<details><summary>Where these changes come from</summary><ul>{% for links in result.sources.values() %}<li>{% if links %}{% for name, url in links %}<a href="{{ url }}" rel="noreferrer">{{ name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}Our own kitchen{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+<p class="actions"><button type="button" class="plain" id="copy">Copy recipe</button><button type="button" class="plain" id="print">Print</button><button type="button" class="plain" id="awake" aria-pressed="false" hidden>Keep the screen on</button><span role="status" id="copied"></span></p>
+<p class="meta">{% if result.brands %}Brands change their recipes, so check the label. {% endif %}This recipe isn't saved. Copy or print it to keep it.</p>
+</div>
+</article>
+{% elif result %}
+<article class="card plain-card" id="result" tabindex="-1"><h2>I can't convert this one</h2><p>{{ result.message }}</p>
+{% if result.problems %}<details><summary>What went wrong</summary><ul>{% for item in result.problems %}<li>{{ item }}</li>{% endfor %}</ul></details>{% endif %}</article>
+{% endif %}
+
+<form method="post" action="/convert" enctype="multipart/form-data" id="recipe">
+<section class="card paper">
+<h2>{% if result %}Go again{% else %}Drop your recipe{% endif %}</h2>
 {% if not connected %}<p class="note">Connect ChatGPT in <a href="/settings">Settings</a> before you convert a recipe.</p>{% endif %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 {% if unsure is not none %}<div class="note" role="status"><strong>Check what I read from your photo.</strong> One wrong amount can spoil a recipe. Fix anything below, then convert it.
 {% if unsure %}<ul>{% for item in unsure %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}</div>{% endif %}
-<label for="text">Paste the recipe</label>
-<textarea id="text" name="text" rows="11" maxlength="12000" placeholder="Title, ingredients and steps">{{ text }}</textarea>
-<div class="or" aria-hidden="true">or</div>
-<label class="drop"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M3 7h6l3-4h8l3 4h6v16H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="14.5" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Upload or take a photo</span>
+<label for="text" class="hidden">Paste the recipe</label>
+<textarea id="text" name="text" rows="13" maxlength="12000" placeholder="Paste the title, ingredients and steps">{{ text }}</textarea>
+<label class="drop"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M3 7h6l3-4h8l3 4h6v16H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="14.5" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Or snap a photo of it</span>
 <input type="file" name="photo" id="photo" accept="image/jpeg,image/png,image/webp"></label>
 <button class="plain" formaction="/photo" id="read" data-busy="Reading the photo">Read the photo</button>
-<label class="switch"><input type="checkbox" role="switch" name="vegan"{% if vegan %} checked{% endif %}><span class="track" aria-hidden="true"></span><span>Make it vegan too</span></label>
-<label for="method">Cook it in</label>
-<select id="method" name="method"><option value="same">Same as the recipe</option>{% for value, label in methods.items() %}<option value="{{ value }}"{% if method == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-<button class="go" id="go" data-busy="Working on it">Deglutenate it</button>
-<p class="busy" role="status" id="busy"></p>
-</form>
-{% if result and result.ok %}{% set r = result.recipe %}
-<article class="panel result" id="result" tabindex="-1">
-<p class="kicker">Gluten-free{% if result.vegan %} and vegan{% endif %}</p>
-<h2>{{ r.title }}</h2>
-<p class="meta">{% if r.method in methods %}{{ methods[r.method] }}{% if r.fahrenheit %}, {{ r.fahrenheit }}°F{% endif %}. {% endif %}{% if r.time %}{{ r.time }}. {% endif %}{% if r.makes %}Makes {{ r.makes }}.{% endif %}</p>
-<h3>Ingredients</h3>
-<ul>{% for item in r.ingredients %}<li{% if item.changed %} class="changed"{% endif %}>{{ item.text }}{{ because(item) }}</li>{% endfor %}</ul>
-{% if r.removed %}<p class="meta">Left out: {% for gone in r.removed %}{{ gone.why }}{% if not loop.last %} {% endif %}{% endfor %}</p>{% endif %}
-<h3>Method</h3>
-<ol>{% for step in r.steps %}<li{% if step.changed %} class="changed"{% endif %}>{{ step.text }}{{ because(step) }}</li>{% endfor %}</ol>
-{% if r.notes or result.reminders %}<h3>Good to know</h3>
-<ul>{% for note in result.reminders + r.notes %}<li>{{ note }}</li>{% endfor %}</ul>{% endif %}
-{% if result.sources %}<details><summary>Where these changes come from</summary><ul>{% for links in result.sources.values() %}<li>{% if links %}{% for name, url in links %}<a href="{{ url }}" rel="noreferrer">{{ name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}Our own kitchen{% endif %}</li>{% endfor %}</ul></details>{% endif %}
-<p class="actions"><button type="button" class="plain" id="copy">Copy recipe</button><button type="button" class="plain" id="print">Print</button><span role="status" id="copied"></span></p>
-<p class="meta">This recipe isn't saved. Copy or print it to keep it.</p>
-</article>
-{% elif result %}
-<article class="panel result" id="result" tabindex="-1"><h2>I can't convert this one</h2><p>{{ result.message }}</p>
-{% if result.problems %}<details><summary>What went wrong</summary><ul>{% for item in result.problems %}<li>{{ item }}</li>{% endfor %}</ul></details>{% endif %}</article>
-{% else %}
-<section class="panel help"><h2>How it works</h2><ol><li>Paste a recipe, or upload a photo and check what I read.</li><li>Turn on vegan or pick another way to cook it, if you like.</li><li>Get the whole recipe back, with every change marked and explained.</li></ol><p>If I don't know a method that works for a dish, I'll say so.</p></section>
-{% endif %}
+</section>
+<section class="card options">
+<h2 class="hidden">Options</h2>
+<div class="toggles">
+<label class="toggle"><input type="checkbox" role="switch" name="vegan"{% if wishes.vegan %} checked{% endif %}><span class="track" aria-hidden="true"></span><span><strong>Make it vegan</strong> No eggs, dairy or honey</span></label>
+<label class="toggle posh"><input type="checkbox" role="switch" name="fancy"{% if wishes.fancy %} checked{% endif %}><span class="track" aria-hidden="true"></span><span><strong>Make it fancy</strong> Bold flavors, pro techniques, special tools</span></label>
 </div>
+<fieldset><legend>How much?</legend>{{ chips("size", sizes, wishes.size) }}
+<label class="extra count">How many? <input type="number" name="count" min="1" max="999" inputmode="numeric" value="{{ wishes.count or "" }}"></label></fieldset>
+<fieldset><legend>Cook it in</legend>{{ chips("method", dict(same="As written", **methods), wishes.method) }}</fieldset>
+<fieldset class="dish"><legend>What pan or dish?</legend>
+<div class="pair"><label><span class="hidden">Pan or dish</span><select name="pan"><option value="same">As written</option>{% for group, pans in pan_groups.items() %}<optgroup label="{{ group }}">{% for pan in pans %}<option value="{{ pan.id }}"{% if wishes.pan == pan.id %} selected{% endif %}>{{ pan.name[0] | upper }}{{ pan.name[1:] }}</option>{% endfor %}</optgroup>{% endfor %}<option value="other"{% if wishes.pan == "other" %} selected{% endif %}>Something else…</option></select></label>
+<label><span class="hidden">What it's made of</span><select name="material"><option value="any">Any material</option>{% for value, label in materials.items() %}<option value="{{ value }}"{% if wishes.material == value %} selected{% endif %}>{{ label[0] | upper }}{{ label[1:] }}</option>{% endfor %}</select></label></div>
+<label class="extra other">Describe it <input type="text" name="pan_other" maxlength="80" placeholder="10-inch heart-shaped pan" value="{{ wishes.pan_other }}"></label>
+</fieldset>
+<p class="meta">If a size or pan won't work, I'll pick a better one and tell you why.</p>
+<button class="go" id="go" data-busy="Deglutenating">Deglutenate it</button>
+<div class="busy" id="busy" hidden><svg viewBox="0 0 60 66" aria-hidden="true"><path class="top" d="M10 34C1 31 4 19 13 20 14 7 28 2 34 10 46 7 51 14 48 21 58 22 58 33 50 34z"/><path class="cup" d="M12 34h36l-5 28H17z"/></svg><p role="status" id="busy-text"></p></div>
+</section>
+</form>
 {% endblock %}

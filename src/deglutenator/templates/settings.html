@@ -11,7 +11,7 @@
 <p><a href="https://chatgpt.com/settings/usage" rel="noreferrer" target="_blank">Manage usage</a></p>
 <form method="post" action="/settings/disconnect"><button class="plain">Disconnect ChatGPT</button></form>
 {% elif link %}
-<ol class="steps">
+<ol>
 <li><p>Open ChatGPT, sign in, and allow the app to use your plan.</p><p><a class="go" href="{{ link }}" target="_blank" rel="noreferrer noopener">Continue with ChatGPT</a></p></li>
 <li><p>The last page won't load, and its address starts with <code>127.0.0.1</code>. That's expected. Copy the whole address.</p></li>
 <li><form method="post" action="/settings/finish"><label for="address">Paste the address here</label><input id="address" name="address" type="text" autocomplete="off" spellcheck="false" required><button class="go">Finish connecting</button></form></li>

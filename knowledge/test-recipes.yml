@@ -1,5 +1,6 @@
 # Plain recipes for testing the techniques after a change. Settings, Run the test recipes, converts each one
 # with vegan off and on. `expect` and `vegan_expect` are "converted" (the default) or "declined".
+# `method`, `size`, `count`, `pan`, `material` and `fancy` are the choices from the page.
 recipes:
   - name: Blueberry muffins
     text: |
@@ -18,7 +19,10 @@ recipes:
     text: |
       Oatmeal raisin cookies (makes 24). 1 cup flour, 1/2 tsp baking soda, 1 tsp cinnamon, 1/2 cup butter, 3/4 cup brown sugar, 1 egg, 1 1/2 cups rolled oats, 3/4 cup raisins.
       Cream butter and sugar, add egg, stir in the rest. Bake at 350°F for 12 minutes.
-  - name: Yellow layer cake
+  - name: Yellow layer cake as 48 mini cupcakes
+    size: pieces
+    count: 48
+    pan: mini-24
     text: |
       Yellow cake (serves 12). 2 1/2 cups cake flour, 2 1/2 tsp baking powder, 1/2 tsp salt, 3/4 cup butter, 1 1/2 cups sugar, 3 eggs, 1 cup milk, 2 tsp vanilla.
       Cream butter and sugar, beat in eggs, add dry ingredients and milk in turns. Bake in two 9-inch pans at 350°F for 28 minutes.
@@ -60,7 +64,9 @@ recipes:
     text: |
       Chicken parmesan (serves 4). 4 thin chicken cutlets, 1/2 cup flour, 2 eggs, 1 1/2 cups panko, 1/2 cup parmesan, 1 cup marinara, 1 cup mozzarella.
       Dredge in flour, egg, then panko and parmesan. Bake at 425°F for 20 minutes. Top with sauce and cheese and bake 5 minutes more.
-  - name: Baked macaroni and cheese
+  - name: Baked macaroni and cheese, half batch in glass
+    size: half
+    material: glass
     text: |
       Macaroni and cheese (serves 6). 1 lb elbow macaroni, 1/4 cup butter, 1/4 cup flour, 3 cups milk, 4 cups cheddar, 1/2 cup breadcrumbs.
       Boil pasta. Make a roux with butter and flour, whisk in milk, melt in cheese. Combine, top with crumbs. Bake at 350°F for 25 minutes.
@@ -73,16 +79,35 @@ recipes:
       Meatloaf (serves 6). 2 lb ground beef, 1 cup breadcrumbs, 2 eggs, 1/2 cup milk, 1 onion, 1/2 cup ketchup, 1 tbsp worcestershire sauce.
       Mix, shape into a loaf, spread with ketchup. Bake at 350°F for 1 hour.
   - name: Yeast sandwich bread
-    expect: declined
-    vegan_expect: declined
     text: |
       Sandwich bread. 3 1/2 cups bread flour, 2 1/4 tsp yeast, 1 1/4 cups water, 2 tbsp honey, 2 tbsp butter, 1 1/2 tsp salt.
       Knead 10 minutes, rise 1 hour, shape, rise 45 minutes. Bake at 350°F for 35 minutes.
-  - name: Angel food cake
+  - name: Angel food cake in a Bundt pan, which can't work
+    pan: bundt
     vegan_expect: declined
     text: |
       Angel food cake. 1 cup cake flour, 1 1/2 cups sugar, 12 egg whites, 1 1/2 tsp cream of tartar, 1 tsp vanilla, 1/4 tsp salt.
       Whip whites with cream of tartar and sugar to firm peaks. Fold in flour. Bake in a tube pan at 350°F for 40 minutes.
+  - name: Yeast doughnuts
+    expect: declined
+    vegan_expect: declined
+    text: |
+      Glazed doughnuts (makes 12). 4 cups flour, 2 1/4 tsp yeast, 1 cup warm milk, 1/3 cup sugar, 2 eggs, 1/3 cup butter, 1/2 tsp salt, oil for frying.
+      Knead, rise 1 hour, cut rings, rise 30 minutes. Fry at 365°F for 1 minute a side.
+  - name: Fresh fettuccine
+    vegan_expect: declined
+    text: |
+      Fresh egg pasta (serves 4). 2 cups all-purpose flour, 3 eggs, 1 tbsp olive oil, 1/2 tsp salt.
+      Knead 10 minutes, rest 30 minutes, roll thin, cut into fettuccine. Boil 2 minutes.
+  - name: Pan pizza
+    text: |
+      Pizza (makes 2). 3 1/2 cups bread flour, 1 tsp instant yeast, 2 tsp salt, 1 1/2 cups water, 2 tbsp olive oil, 1 cup pizza sauce, 3 cups mozzarella.
+      Knead 8 minutes, rise 1 hour, stretch into 12-inch rounds, top. Bake at 500°F for 12 minutes.
+  - name: Fancy brownies
+    fancy: true
+    text: |
+      Brownies (makes 16). 1/2 cup butter, 1 cup sugar, 2 eggs, 1/3 cup cocoa powder, 1/2 cup flour, 1/4 tsp salt, 1/4 tsp baking powder, 1/2 cup chocolate chips.
+      Melt butter, stir in sugar, eggs, then dry ingredients and chips. Bake in an 8-inch square pan at 350°F for 25 minutes.
   - name: Not a recipe
     expect: declined
     vegan_expect: declined

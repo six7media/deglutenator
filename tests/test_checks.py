@@ -2,8 +2,9 @@ from typing import Any
 
 import pytest
 
-from deglutenator import checks
+from deglutenator import amounts, checks
 from deglutenator.knowledge import Knowledge
+from deglutenator.pans import Plan
 
 from .conftest import GOOD, analysis, item, recipe, step
 
@@ -127,3 +128,43 @@ def test_reminders_cover_labels_and_safe_temperatures(knowledge: Knowledge) -> N
         checks.reminders(recipe(ingredients=[item("1 lb chicken"), item("1 tsp baking powder")]), knowledge.checks)
     )
     assert "165°F" in tips and "baking powder" in tips
+
+
+@pytest.mark.parametrize(
+    ("text", "value", "kind"),
+    [
+        ("2 1/2 cups (350 g) flour", 120, "volume"),
+        ("1½ tbsp sugar", 4.5, "volume"),
+        ("1/4 tsp salt", 0.25, "volume"),
+        ("2 to 3 tbsp water", 6, "volume"),
+        ("1 1/2 lb beef", 680.4, "weight"),
+        ("8 oz pasta", 226.8, "weight"),
+        ("3 large eggs", 3, "count"),
+    ],
+)
+def test_amounts_are_read(text: str, value: float, kind: str) -> None:
+    got = amounts.read(text)
+    assert got and got.kind == kind and got.value == pytest.approx(value)
+
+
+def test_lines_without_an_amount_are_left_alone() -> None:
+    assert amounts.read("Salt, to taste") is None
+
+
+def test_steps_must_carry_amounts_that_add_up() -> None:
+    assert checks.step_slips(recipe()) == []
+    butter = step("Beat in 1/4 cup butter.", (2, "1/4 cup"))
+    mix = step("Whisk 2 cups flour and 2 eggs.", (0, "2 cups"), (1, "2 eggs"))
+    assert "add up" in checks.step_slips(recipe(steps=[mix, butter]))[0]
+    assert checks.step_slips(recipe(steps=[mix, butter, butter])) == []
+    assert "No step says" in checks.step_slips(recipe(steps=[mix]))[0]
+    hidden = step("Beat in the butter.", (2, "1/2 cup"))
+    assert "should say" in checks.step_slips(recipe(steps=[mix, hidden]))[0]
+
+
+def test_a_resized_recipe_is_measured_against_the_original() -> None:
+    double = Plan(scale=2, servings=24, pieces=24)
+    slips = " ".join(checks.size_slips(recipe(), analysis(), double))
+    assert "1/2 cup butter, melted" in slips and "24 pieces" in slips
+    bigger = [item("4 cups gluten-free flour blend", 0, True), item("4 eggs", 1), item("1 cup butter", 2)]
+    assert checks.size_slips(recipe(ingredients=bigger, servings=24, pieces=24), analysis(), double) == []

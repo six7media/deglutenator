@@ -1,0 +1,76 @@
+# Dishes and pans, and how much each one holds. The app uses this page to check the cook's choices before the AI
+# writes anything. Edit it and restart the app; `uv run pytest` checks the format.
+#
+# cups is the volume to the brim. Sources, cross-checked: https://joyofbaking.com/printpages/PanSizesprint.html,
+# https://sallysbakingaddiction.com/cake-pan-sizes/ and https://www.almanac.com/content/pan-sizes. They disagree on
+# 11x7 (6 to 10 cups), so this uses the middle. Pots and skillets are their usual sizes.
+
+# How full a pan should be, as a share of the brim: [too empty below this, too full above this].
+# Two-thirds is the usual limit for cake: https://sallysbakingaddiction.com/cake-pan-sizes/
+fill:
+  cake: [0.3, 0.67]
+  cheesecake_custard: [0.45, 0.95]
+  brownies_bars: [0.2, 0.6]
+  muffins_quick_bread: [0.35, 0.8]
+  crumble_cobbler: [0.35, 0.95]
+  casserole: [0.35, 0.95]
+  pasta_dish: [0.3, 0.95]
+  yeast_bread: [0.35, 0.75]
+  pie_pastry: [0.5, 1.3]
+  no_bake_dessert: [0.3, 1]
+  savory_main: [0.1, 0.95]
+  sauce_gravy_soup: [0.08, 0.8]
+
+# The biggest batch to mix in one go, as a multiple of the recipe. Bigger orders become several batches.
+# Large jumps in cake size need a test bake: https://ciafoodies.com/scaling-baking-recipes-up-and-down
+most_at_once: {cake: 2, cheesecake_custard: 2, yeast_bread: 2, fresh_pasta: 2, choux: 2, muffins_quick_bread: 3,
+  cookies: 3, angel_chiffon: 1, sponge: 1, anything: 4}
+# The smallest batch that still works.
+least: {yeast_bread: 0.5, fresh_pasta: 0.5, choux: 0.5, angel_chiffon: 0.5, sponge: 0.5, anything: 0.25}
+most_batches: 8
+
+# Some kinds of cake only work in some pans.
+only:
+  angel_chiffon: {pans: [tube-10], why: "The batter has to climb the bare sides of a tube pan, then cool upside down."}
+  sponge: {pans: [round-8, round-9, jelly-roll, springform-9, tube-10], why: "Sponge needs a shallow pan it can rise in evenly."}
+
+# Where a material doesn't belong.
+avoid:
+  glass: {dishes: [pizza, cookies, biscuits_scones, choux, breaded_fried, battered_fried, pancakes_waffles], methods: [stovetop], why: "Glass heats slowly and can crack at high heat, so the base stays pale. Use metal."}
+  silicone: {dishes: [pizza, cookies, biscuits_scones, choux, yeast_bread, breaded_fried, battered_fried], methods: [stovetop], why: "Silicone holds heat back, so crusts don't brown. Use metal."}
+  cast_iron: {dishes: [cheesecake_custard, choux], methods: [], why: "Cast iron keeps cooking after it leaves the oven, which overcooks this. Use light metal."}
+
+# id, name, group on the page, cups, how many fit in an oven at once, the dishes it suits, and where it can cook
+# (oven when left out).
+pans:
+  - {id: round-6, name: 6-inch round cake pan, group: Cake pans, cups: 4, most: 4, dishes: [cake, cheesecake_custard, brownies_bars, yeast_bread], methods: [oven, air_fryer]}
+  - {id: round-8, name: 8-inch round cake pan, group: Cake pans, cups: 6, most: 3, dishes: [cake, brownies_bars, muffins_quick_bread, biscuits_scones, yeast_bread]}
+  - {id: round-9, name: 9-inch round cake pan, group: Cake pans, cups: 8, most: 3, dishes: [cake, brownies_bars, muffins_quick_bread, biscuits_scones, yeast_bread, pizza]}
+  - {id: springform-9, name: 9-inch springform pan, group: Cake pans, cups: 10, most: 2, dishes: [cake, cheesecake_custard, pie_pastry, no_bake_dessert]}
+  - {id: tube-10, name: 10-inch tube pan, group: Cake pans, cups: 16, most: 1, dishes: [cake]}
+  - {id: bundt, name: 12-cup Bundt pan, group: Cake pans, cups: 12, most: 1, dishes: [cake, muffins_quick_bread, yeast_bread]}
+  - {id: loaf-8, name: 8½ × 4½-inch loaf pan, group: Loaf and muffin pans, cups: 6, most: 3, dishes: [yeast_bread, muffins_quick_bread, cake, savory_main, no_bake_dessert]}
+  - {id: loaf-9, name: 9 × 5-inch loaf pan, group: Loaf and muffin pans, cups: 8, most: 3, dishes: [muffins_quick_bread, cake, yeast_bread, savory_main, no_bake_dessert]}
+  - {id: mini-loaf, name: mini loaf pan, group: Loaf and muffin pans, cups: 2, most: 8, dishes: [muffins_quick_bread, cake, yeast_bread, savory_main], methods: [oven, air_fryer]}
+  - {id: muffin-12, name: 12-cup muffin tin, group: Loaf and muffin pans, cups: 6, most: 3, dishes: [muffins_quick_bread, cake, brownies_bars, cheesecake_custard, yeast_bread, savory_main, pie_pastry, cookies]}
+  - {id: mini-24, name: 24-cup mini muffin tin, group: Loaf and muffin pans, cups: 3, most: 4, dishes: [muffins_quick_bread, cake, brownies_bars, cheesecake_custard, cookies, pie_pastry]}
+  - {id: jumbo-6, name: 6-cup jumbo muffin tin, group: Loaf and muffin pans, cups: 6, most: 3, dishes: [muffins_quick_bread, cake, yeast_bread]}
+  - {id: square-8, name: 8-inch square pan, group: Baking dishes, cups: 8, most: 2, dishes: [brownies_bars, cake, muffins_quick_bread, casserole, pasta_dish, savory_main, crumble_cobbler, no_bake_dessert, yeast_bread, cheesecake_custard]}
+  - {id: square-9, name: 9-inch square pan, group: Baking dishes, cups: 10, most: 2, dishes: [brownies_bars, cake, muffins_quick_bread, casserole, pasta_dish, savory_main, crumble_cobbler, no_bake_dessert, yeast_bread, cheesecake_custard]}
+  - {id: rect-11, name: 11 × 7-inch baking dish, group: Baking dishes, cups: 8, most: 2, dishes: [casserole, pasta_dish, savory_main, crumble_cobbler, cake, brownies_bars]}
+  - {id: rect-13, name: 9 × 13-inch pan, group: Baking dishes, cups: 14, most: 2, dishes: [casserole, pasta_dish, savory_main, cake, brownies_bars, crumble_cobbler, muffins_quick_bread, yeast_bread, no_bake_dessert, cheesecake_custard]}
+  - {id: casserole-2, name: 2-quart casserole dish, group: Baking dishes, cups: 8, most: 2, dishes: [casserole, pasta_dish, savory_main, crumble_cobbler]}
+  - {id: casserole-3, name: 3-quart casserole dish, group: Baking dishes, cups: 12, most: 2, dishes: [casserole, pasta_dish, savory_main, crumble_cobbler]}
+  - {id: ramekin, name: 6-ounce ramekin, group: Baking dishes, cups: 0.75, most: 12, dishes: [cheesecake_custard, cake, casserole, pasta_dish, crumble_cobbler, no_bake_dessert, muffins_quick_bread, pie_pastry], methods: [oven, air_fryer]}
+  - {id: half-sheet, name: 13 × 18-inch sheet pan, group: Sheet pans, cups: 12, most: 2, dishes: [cookies, biscuits_scones, choux, breaded_fried, pizza, savory_main, cake, yeast_bread, pie_pastry, pancakes_waffles]}
+  - {id: jelly-roll, name: 10 × 15-inch jelly roll pan, group: Sheet pans, cups: 10, most: 2, dishes: [cake, brownies_bars, cookies, biscuits_scones, breaded_fried, savory_main, choux, pizza]}
+  - {id: pie-9, name: 9-inch pie plate, group: Pie and pizza pans, cups: 4, most: 2, dishes: [pie_pastry, no_bake_dessert, crumble_cobbler]}
+  - {id: pie-deep, name: 9½-inch deep-dish pie plate, group: Pie and pizza pans, cups: 7, most: 2, dishes: [pie_pastry, no_bake_dessert, crumble_cobbler, casserole, cheesecake_custard]}
+  - {id: tart-9, name: 9-inch tart pan, group: Pie and pizza pans, cups: 4, most: 2, dishes: [pie_pastry, no_bake_dessert]}
+  - {id: pizza-12, name: 12-inch pizza pan, group: Pie and pizza pans, cups: 3, most: 2, dishes: [pizza]}
+  - {id: skillet-10, name: 10-inch oven-safe skillet, group: Skillets and pots, cups: 8, most: 1, dishes: [cake, muffins_quick_bread, brownies_bars, cookies, biscuits_scones, crumble_cobbler, casserole, pasta_dish, savory_main, pizza, pie_pastry, yeast_bread, pancakes_waffles, sauce_gravy_soup], methods: [oven, stovetop]}
+  - {id: skillet-12, name: 12-inch oven-safe skillet, group: Skillets and pots, cups: 11, most: 1, dishes: [casserole, pasta_dish, savory_main, breaded_fried, battered_fried, pizza, pancakes_waffles, sauce_gravy_soup], methods: [oven, stovetop]}
+  - {id: dutch-oven, name: 5½-quart Dutch oven, group: Skillets and pots, cups: 22, most: 1, dishes: [savory_main, sauce_gravy_soup, pasta_dish, casserole, yeast_bread, breaded_fried, battered_fried, fresh_pasta], methods: [oven, stovetop]}
+  - {id: saucepan-3, name: 3-quart saucepan, group: Skillets and pots, cups: 12, most: 1, dishes: [sauce_gravy_soup, pasta_dish, fresh_pasta], methods: [stovetop]}
+  - {id: air-7, name: 7-inch air fryer cake pan, group: For the air fryer, cups: 6, most: 1, dishes: [cake, brownies_bars, cheesecake_custard, muffins_quick_bread, casserole, pasta_dish, savory_main, crumble_cobbler, pie_pastry, pizza, yeast_bread], methods: [air_fryer]}
+  - {id: air-basket, name: air fryer basket, group: For the air fryer, cups: 0, most: 1, dishes: [breaded_fried, savory_main, cookies, biscuits_scones], methods: [air_fryer]}

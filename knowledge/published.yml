@@ -1,7 +1,13 @@
 # Published methods. They fill the gaps our own techniques leave. Every rule needs two independent sources.
+#
+# The fields are explained in techniques.yml. A rule with `styles` fits only that finer kind of dish, and one with
+# `not_styles` skips it. `for: size` rules apply when the cook changes the batch size, `for: pan` rules when their
+# pan or material is used, and `for: fancy` rules when "Make it fancy" is ticked.
 rules:
   - id: blend-one-to-one
-    dishes: [cookies, cake, muffins_quick_bread, pancakes_waffles, pie_pastry]
+    dishes: [cookies, brownies_bars, cake, muffins_quick_bread, biscuits_scones, pancakes_waffles, pie_pastry, crumble_cobbler,
+      cheesecake_custard]
+    not_styles: [angel_chiffon]
     needs: [flour_structure]
     for: gluten
     do: >-
@@ -13,7 +19,9 @@ rules:
       - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2013/07/26/gluten-free-baking-conversion-conundrum"}
       - {name: Bob's Red Mill, url: "https://bobsredmill.com/recipes/how-to-make/using-gluten-free-all-purpose-baking-flour"}
   - id: xanthan-if-missing
-    dishes: [cookies, cake, muffins_quick_bread, pancakes_waffles, pie_pastry]
+    dishes: [cookies, brownies_bars, cake, muffins_quick_bread, biscuits_scones, pancakes_waffles, pie_pastry, crumble_cobbler,
+      cheesecake_custard]
+    not_styles: [angel_chiffon]
     needs: [flour_structure]
     for: gluten
     do: >-
@@ -26,6 +34,7 @@ rules:
       - {name: University of Maine Extension, url: "https://extension.umaine.edu/publications/4375e/"}
   - id: rest-batter
     dishes: [cake, muffins_quick_bread, pancakes_waffles]
+    not_styles: [angel_chiffon, sponge]
     needs: [flour_structure]
     for: gluten
     do: Rest the mixed batter for 10 to 15 minutes before cooking. Fold fruit, chips or nuts in after the rest.
@@ -35,7 +44,7 @@ rules:
       - {name: Tasting Table, url: "https://www.tastingtable.com/1862141/how-to-fix-gritty-gluten-free-batter"}
       - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/guides/gluten-free/keys-to-successful-gluten-free-baking"}
   - id: starch-thickener
-    dishes: [sauce_gravy_soup, savory_main, pasta_dish, pie_pastry]
+    dishes: [sauce_gravy_soup, savory_main, pasta_dish, casserole, pie_pastry, crumble_cobbler, cheesecake_custard]
     needs: [thickener]
     for: gluten
     do: >-
@@ -58,7 +67,7 @@ rules:
       - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/9037-gluten-free-fried-chicken"}
       - {name: Tasting Table, url: "https://www.tastingtable.com/1581678/gluten-free-alternatives-for-breadcrumbs"}
   - id: dried-pasta-swap
-    dishes: [pasta_dish]
+    dishes: [pasta_dish, casserole, sauce_gravy_soup]
     needs: [pasta]
     for: gluten
     do: >-
@@ -69,8 +78,9 @@ rules:
       - {name: Schär, url: "https://www.schaer.com/en-us/a/gluten-free-pasta"}
       - {name: Tasting Table, url: "https://www.tastingtable.com/1535473/mistake-cooking-gluten-free-pasta"}
   - id: hidden-gluten
-    dishes: [sauce_gravy_soup, savory_main, pasta_dish, breaded_fried, no_bake_dessert, cookies, cake,
-      muffins_quick_bread, pancakes_waffles, pie_pastry]
+    dishes: [sauce_gravy_soup, savory_main, pasta_dish, casserole, breaded_fried, battered_fried, no_bake_dessert,
+      cookies, brownies_bars, cake, cheesecake_custard, muffins_quick_bread, biscuits_scones, pancakes_waffles,
+      pie_pastry, choux, crumble_cobbler, yeast_bread, pizza, fresh_pasta]
     for: gluten
     do: >-
       Swap regular soy sauce for gluten-free tamari 1:1, malt vinegar for cider vinegar 1:1, and beer for
@@ -80,7 +90,8 @@ rules:
       - {name: NIDDK, url: "https://www.niddk.nih.gov/health-information/digestive-diseases/celiac-disease/eating-diet-nutrition"}
       - {name: Cleveland Clinic, url: "https://health.clevelandclinic.org/what-foods-have-gluten"}
   - id: vegan-egg-binder
-    dishes: [cookies, muffins_quick_bread, pancakes_waffles, savory_main, breaded_fried]
+    dishes: [cookies, brownies_bars, muffins_quick_bread, biscuits_scones, pancakes_waffles, savory_main, casserole,
+      breaded_fried]
     needs: [eggs]
     for: vegan
     do: >-
@@ -123,7 +134,9 @@ rules:
       - {name: Healthline, url: "https://www.healthline.com/nutrition/buttermilk-substitutes"}
       - {name: Tasting Table, url: "https://www.tastingtable.com/1677174/vegan-buttermilk-soy-milk/"}
   - id: air-fryer
-    dishes: [cookies, cake, muffins_quick_bread, breaded_fried, savory_main]
+    dishes: [cookies, brownies_bars, cake, cheesecake_custard, muffins_quick_bread, biscuits_scones, breaded_fried,
+      savory_main, casserole, crumble_cobbler]
+    not_styles: [angel_chiffon, sponge]
     for: air_fryer
     do: >-
       Set the air fryer 25°F lower than the oven recipe and cook for about 80% of the time, then check early.
@@ -142,3 +155,404 @@ rules:
     sources:
       - {name: Montana State University Extension, url: "https://www.montana.edu/extension/buyeatlivebetter/other_nep_resources/fact_sheets/cookingwithaslowcooker/"}
       - {name: Purdue Extension, url: "https://purdue.edu/foodlink/includes/pubs/Tips for Crock Pot Success.pdf"}
+
+  # Cakes
+  - id: cake-lined-and-fully-baked
+    dishes: [cake]
+    not_styles: [angel_chiffon, bundt_pound]
+    for: gluten
+    do: >-
+      Grease the pan, line the bottom with parchment and grease the parchment. Bake until the cake springs back
+      and pulls away from the sides, then a few minutes past a clean toothpick. The center should reach about
+      210°F. Go by those signs, not the original time.
+    why: A gluten-free cake that looks done early turns gummy and sinks.
+    sources:
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2011/07/06/gluten-free-yellow-cake-as-good-as-no-comparisons-necessary"}
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/9014-gluten-free-yellow-layer-cake"}
+  - id: cake-whip-in-air
+    dishes: [cake]
+    styles: [layer_cake, cupcakes, bundt_pound]
+    for: gluten
+    do: >-
+      Get air in early: beat the butter and sugar until pale and fluffy, then beat in the eggs one at a time and
+      scrape the bowl after each. For the lightest layers, whip the egg whites with some of the sugar to soft
+      peaks and fold them in last. After the flour goes in, beat for only about 1 minute.
+    why: Without gluten, trapped air does more of the lifting.
+    sources:
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/recipes/gluten-free-almond-bundt-cake-recipe"}
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/9014-gluten-free-yellow-layer-cake"}
+  - id: angel-food
+    dishes: [cake]
+    styles: [angel_chiffon]
+    for: gluten
+    do: >-
+      Replace each 1 cup of cake flour with 3/4 cup plain gluten-free flour blend and 1/4 cup cornstarch. Sift
+      them with part of the sugar, twice. Whip the whites with cream of tartar to firm, glossy peaks, then fold
+      the flour in 1/4 to 1/2 cup at a time. Don't rest the batter. Bake at once in an ungreased 10-inch tube
+      pan, and cool the cake upside down for 1 to 2 hours.
+    why: Extra starch keeps it tender, and the bare pan lets the foam climb.
+    sources:
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2011/07/26/gluten-free-angel-food-cake-simply-divine"}
+      - {name: Taste of Home, url: "https://www.tasteofhome.com/recipes/gluten-free-angel-food-cake"}
+
+  # Cookies and bars
+  - id: cookie-dough-rest
+    dishes: [cookies]
+    for: gluten
+    do: >-
+      Cover the dough and chill or rest it for 30 minutes before scooping or rolling. Bake one sheet at a time on
+      parchment, and leave the cookies on the sheet for 5 minutes before moving them.
+    why: Rested flour isn't gritty, and cool dough spreads less.
+    sources:
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/8373-gluten-free-chocolate-chip-cookies"}
+      - {name: Fearless Dining, url: "https://www.fearlessdining.com/gluten-free-cookie-troubleshooting-guide/"}
+  - id: brownie-shine-and-rest
+    dishes: [brownies_bars]
+    for: gluten
+    do: >-
+      Warm the melted butter and sugar together until the sugar loosens, then beat in the eggs for about 1
+      minute. Stir in the flour, spread the batter in the pan and rest it for 30 minutes before baking. Cool the
+      brownies fully before cutting.
+    why: Dissolved sugar makes the shiny top, and the rest removes grit.
+    sources:
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/recipes/gluten-free-fudge-brownies-recipe"}
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/9013-gluten-free-fudgy-brownies"}
+
+  # Biscuits, scones and choux
+  - id: biscuit-rest
+    dishes: [biscuits_scones]
+    for: gluten
+    do: >-
+      Work cold butter in until crumbly and stir in the liquid just until no dry flour shows. Rest the dough 15
+      to 30 minutes, then bake hot, at 400 to 450°F, until golden. For layers, pat the dough out and fold it over
+      itself four times, keep it 3/4 inch thick, and cut straight down.
+    why: The rest lets the flour drink, so biscuits aren't gritty and don't spread.
+    sources:
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/9151-gluten-free-light-and-fluffy-biscuits"}
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/recipes/gluten-free-scones-recipe"}
+      - {name: King Arthur Baking professional formulas, url: "https://www.kingarthurbaking.com/pro/formulas/gluten-free-biscuits"}
+  - id: choux-xanthan
+    dishes: [choux]
+    for: gluten
+    do: >-
+      Use a fine gluten-free blend plus 3/4 to 1 tsp xanthan gum per cup of flour, even if the blend already has
+      some. Cook the paste until it is thick and leaves the pan. Beat the eggs in bit by bit and stop when the
+      paste is glossy and pipes well. Start in a very hot oven (425 to 445°F), then turn it down to 300 to 340°F
+      to dry the shells. Keep the door shut for the first 20 minutes. Pierce each shell as it comes out.
+    why: The gum gives the paste stretch, so steam can puff it without cracks.
+    sources:
+      - {name: Gluten Free Alchemist, url: "https://www.glutenfreealchemist.com/choux-pastry-gluten-free-eclairs/"}
+      - {name: The Loopy Whisk, url: "https://theloopywhisk.com/2022/02/10/gluten-free-double-chocolate-paris-brest-choux-pastry-with-chocolate-cream-filling/"}
+
+  # Pie and pastry
+  - id: pie-dough
+    dishes: [pie_pastry]
+    for: gluten
+    do: >-
+      Keep the fat very cold and leave visible pieces. Bind the dough with 1 egg whisked with 2 tsp vinegar or
+      lemon juice, plus ice water by the spoonful. For a vegan crust use 4 tbsp cold water with the vinegar in
+      place of the egg. Shape a disk, chill it for at least 1 hour, let it soften 15 minutes, then roll it
+      between two sheets of parchment and flip it into the plate. Patch any cracks with your fingers.
+    why: Egg adds the hold and browning gluten would, and acid keeps it tender.
+    sources:
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/recipes/gluten-free-pie-crust-made-with-gluten-free-all-purpose-flour-recipe"}
+      - {name: Meaningful Eats, url: "https://meaningfuleats.com/gluten-free-pie-crust/"}
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/9022-gluten-free-prebaked-pie-shell"}
+  - id: pie-blind-bake
+    dishes: [pie_pastry]
+    styles: [single_crust]
+    for: gluten
+    do: >-
+      For a wet or no-bake filling, freeze the lined pie plate for 15 minutes, prick the crust, cover it with
+      parchment and pie weights, and bake it at 375°F on a lower rack until set. Lift out the weights and bake
+      until golden.
+    why: A baked shell stays crisp under a wet filling.
+    sources:
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/9022-gluten-free-prebaked-pie-shell"}
+      - {name: Meaningful Eats, url: "https://meaningfuleats.com/gluten-free-pie-crust/"}
+
+  # Yeast bread and pizza
+  - id: bread-flour
+    dishes: [yeast_bread, pizza]
+    for: gluten
+    do: >-
+      Use a gluten-free flour made for yeast doughs, or a plain gluten-free blend with 1 1/4 tsp xanthan gum per
+      3 cups. Don't use a 1-to-1 or measure-for-measure blend here. Their makers say they are for recipes without
+      yeast.
+    why: Blends made for cake can't hold yeast bubbles.
+    sources:
+      - {name: King Arthur Baking, url: "https://shop.kingarthurbaking.com/items/gluten-free-measure-for-measure-flour"}
+      - {name: Bob's Red Mill, url: "https://www.bobsredmill.com/gluten-free-1-to-1-baking-flour.html"}
+  - id: bread-batter
+    dishes: [yeast_bread]
+    for: gluten
+    do: >-
+      Expect a thick batter, not a dough, and don't knead it. Beat it with a paddle or hand mixer for 3 to 6
+      minutes, adding any eggs one at a time. Scrape it into a greased pan, smooth the top with wet fingers, and
+      let it rise once in the pan until it just crowns the rim, about 45 to 60 minutes. Skip any second rise and
+      shaping. Don't let it over-rise, or it falls.
+    why: There is no gluten to knead, and beating wets the starch instead.
+    sources:
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/recipes/gluten-free-sandwich-bread-recipe"}
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/9006-gluten-free-classic-sandwich-bread"}
+      - {name: Mama Knows Gluten Free, url: "https://www.mamaknowsglutenfree.com/easy-gluten-free-bread/"}
+  - id: bread-doneness
+    dishes: [yeast_bread]
+    for: gluten
+    do: >-
+      Bake until the middle reaches 205 to 210°F on a thermometer, and cover the top with foil if it browns
+      first. Cool the loaf completely, about 2 hours, before slicing.
+    why: Wet doughs look done long before the middle has set.
+    sources:
+      - {name: Mama Knows Gluten Free, url: "https://www.mamaknowsglutenfree.com/easy-gluten-free-bread/"}
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/recipes/gluten-free-sorghum-sandwich-bread-recipe"}
+  - id: vegan-bread-psyllium
+    dishes: [yeast_bread, pizza]
+    for: vegan
+    do: >-
+      Hold an egg-free dough together with about 1 1/2 tbsp powdered psyllium husk per 3 1/2 cups (454 g) flour.
+      Whisk it with the water, wait a few minutes until it gels, then mix the dough. Don't use flaxseed or
+      chickpea liquid here.
+    why: Psyllium gel stretches around the yeast bubbles.
+    sources:
+      - {name: Bakerita, url: "https://www.bakerita.com/homemade-gluten-free-bread/"}
+      - {name: Vanilla and Bean, url: "https://vanillaandbean.com/gluten-free-pizza-crust/"}
+  - id: pizza-parbake
+    dishes: [pizza]
+    for: gluten
+    do: >-
+      Beat the dough with about 1 1/2 tbsp powdered psyllium husk per 1 lb of flour until it looks like a thick,
+      sticky batter. Let it rise once, about 90 minutes. Spread it on oiled parchment with an oiled spatula or
+      wet hands to about 1/4 inch thick, with a thicker rim. Bake the bare crust until firm and golden
+      underneath, 45 to 50 minutes in an oven set to 325°F from cold. Top it, then finish it in a very hot oven
+      or under the broiler.
+    why: A wet dough rises better, but toppings would burn before it cooked through.
+    sources:
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/11811-gluten-free-pizza-crust"}
+      - {name: Vanilla and Bean, url: "https://vanillaandbean.com/gluten-free-pizza-crust/"}
+
+  # Fresh pasta
+  - id: pasta-dough
+    dishes: [fresh_pasta]
+    for: gluten
+    do: >-
+      Build the dough from this ratio for 1 lb of pasta: 1 2/3 cups (213 g) brown rice flour, 1/2 cup plus 2 tbsp
+      (71 g) tapioca starch, 1 tbsp xanthan gum, 1/2 tsp salt, 4 large eggs and 1 tbsp olive oil. For rolling by hand,
+      1 1/4 cups (184 g) plain gluten-free flour blend with 2 tsp xanthan gum also works. Never leave the gum out. Mix until the dough clears the bowl, then knead only about 30 seconds.
+    why: Extra egg and gum replace the stretch of wheat dough.
+    sources:
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/9019-gluten-free-fresh-pasta"}
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2012/05/29/gluten-free-pasta-mission-impastable-%e2%80%93-noodle-nightmares-never-more/"}
+  - id: pasta-rest
+    dishes: [fresh_pasta]
+    for: gluten
+    do: >-
+      Wrap the dough and rest it for 30 minutes at room temperature. This rest isn't optional. Keep every piece
+      you aren't rolling covered. If the dough cracks, work in water 1 tsp at a time. If it sticks, dust with
+      rice flour.
+    why: The flour and gum need time to soak up the egg before they bend.
+    sources:
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2012/05/29/gluten-free-pasta-mission-impastable-%e2%80%93-noodle-nightmares-never-more/"}
+      - {name: Clean Monday Meals, url: "https://cleanmondaymeals.com/blogs/clean-monday-meals-blog/gluten-free-pasta-from-scratch-what-happens-when-wheat-leaves-the-room"}
+  - id: pasta-roll-and-cook
+    dishes: [fresh_pasta]
+    for: gluten
+    do: >-
+      With a pasta machine: divide the dough in 6, run a piece through the widest setting twice, fold the ends to
+      the middle, and repeat 2 or 3 times until the edges are even. Then narrow the setting step by step, twice
+      through each, until you can see your hand through it. With a rolling pin: roll between parchment and make
+      wide noodles, because very thin sheets tear. Boil in plenty of salted water, stir at once, and taste after
+      1 to 2 minutes.
+    why: Folding on the widest setting builds the smoothness kneading can't.
+    sources:
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/9019-gluten-free-fresh-pasta"}
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2012/05/29/gluten-free-pasta-mission-impastable-%e2%80%93-noodle-nightmares-never-more/"}
+
+  # Casseroles, sauces and mains
+  - id: casserole-pasta
+    dishes: [casserole, pasta_dish]
+    needs: [pasta]
+    for: gluten
+    do: >-
+      When pasta will be baked in sauce, boil it for 1 to 2 minutes less than the package says. Drain it but
+      don't rinse it. Make the sauce looser than looks right, because gluten-free pasta soaks up a lot in the
+      oven.
+    why: It keeps cooking and drinking sauce in the oven, so it would turn to mush.
+    sources:
+      - {name: A Foodcentric Life, url: "https://afoodcentriclife.com/gluten-free-mac-and-cheese-2/"}
+      - {name: Cucina Nicolina, url: "https://cucinanicolina.com/homemade-mac-cheese/"}
+  - id: roux-sweet-rice
+    dishes: [casserole, pasta_dish, sauce_gravy_soup]
+    styles: [creamy, cheesy]
+    needs: [thickener]
+    for: gluten
+    do: >-
+      For a pale, creamy or cheesy sauce that starts with a roux, sweet rice flour replaces wheat flour 1:1 and
+      can be cooked in the butter as usual. Cornstarch mixed into cold milk also works and is easier to find, so
+      offer it in the notes. Take the pan off the heat before adding cheese. Sweet rice flour burns in a dark
+      roux.
+    why: It makes a smooth, silky white sauce, with no grit.
+    sources:
+      - {name: Peel with Zeal, url: "https://www.peelwithzeal.com/gluten-free-roux/"}
+      - {name: Cucina Nicolina, url: "https://cucinanicolina.com/homemade-mac-cheese/"}
+  - id: freezer-sauce
+    dishes: [casserole, sauce_gravy_soup, savory_main, pasta_dish]
+    styles: [make_ahead]
+    needs: [thickener]
+    for: gluten
+    do: >-
+      If the dish is meant to be frozen, thicken it with sweet rice flour, not cornstarch or a flour blend.
+    why: Cornstarch sauces turn watery and spongy after freezing.
+    sources:
+      - {name: Michigan State University, url: "https://d.lib.msu.edu/etd/7306/FULL_TEXT/view"}
+      - {name: Mashed, url: "https://www.mashed.com/301043/why-you-shouldnt-freeze-anything-with-cornstarch"}
+  - id: ground-meat-binder
+    dishes: [savory_main, casserole]
+    styles: [ground_meat]
+    needs: [breading]
+    for: gluten
+    do: >-
+      Replace the breadcrumbs in meatloaf, meatballs or burgers with the same amount of gluten-free rolled oats
+      or instant potato flakes. Stir them into the recipe's milk and egg and let them soften for 5 minutes before
+      the meat goes in. Don't use gluten-free sandwich bread.
+    why: They hold moisture the way breadcrumbs do, and gluten-free bread turns it tough.
+    sources:
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/11798"}
+      - {name: Tasting Table, url: "https://tastingtable.com/1677543/breadcrumbs-swap-gluten-free-meatloaf"}
+  - id: crisp-batter
+    dishes: [battered_fried]
+    for: gluten
+    do: >-
+      Whisk 1 cup white rice flour, 1/2 cup cornstarch, 1/2 tsp salt and 1/2 tsp baking powder. Stir in very cold
+      sparkling water until it is like thin cream. Mix it just before frying and use it at once. Dry the food
+      well and fry at 350 to 375°F in small batches.
+    why: Rice flour fries crisp, and cold bubbles keep the shell light.
+    sources:
+      - {name: Mama Knows Gluten Free, url: "https://www.mamaknowsglutenfree.com/gluten-free-tempura-batter/"}
+      - {name: Just One Cookbook, url: "https://www.justonecookbook.com/gluten-free-tempura"}
+
+  # Changing the size
+  - id: keep-the-depth
+    dishes: [any]
+    for: size
+    do: >-
+      Multiply every ingredient by the same number, and keep the food as deep in the pan as in the original. With
+      the same depth, the time stays close to the original. A deeper pan needs longer, a shallower one less.
+      Either way, check early and go by the sign of doneness.
+    why: Depth decides the baking time, not the batch size.
+    sources:
+      - {name: The Splendid Table, url: "https://www.splendidtable.org/story/how-to-multiply-baking-recipes"}
+      - {name: CIA Foodies, url: "https://ciafoodies.com/scaling-baking-recipes-up-and-down"}
+  - id: part-of-an-egg
+    dishes: [any]
+    needs: [eggs]
+    for: size
+    do: >-
+      When the math gives part of an egg, beat 1 large egg and measure it: 2 tbsp is about half. Write it that
+      way in the ingredients, such as 1 large egg plus 2 tbsp beaten egg.
+    why: Beaten egg can be measured, so small batches stay in balance.
+    sources:
+      - {name: University of Nebraska-Lincoln, url: "https://food.unl.edu/reducing-size-recipes-0"}
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/articles/5289-how-to-measure-half-an-egg"}
+
+  # Pans and what they're made of
+  - id: pan-glass
+    dishes: [any]
+    materials: [glass]
+    for: pan
+    do: >-
+      In glass or ceramic, lower the oven by 25°F and bake 5 to 15 minutes longer. Never move the dish from the
+      fridge or freezer to a hot oven, and don't broil in it.
+    why: Glass heats slowly, then holds the heat, so edges overbake.
+    sources:
+      - {name: Tasting Table, url: "https://www.tastingtable.com/1740597/when-to-use-glass-vs-metal-pans-bake"}
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2018/03/29/glass-or-metal-or-stoneware"}
+  - id: pan-dark-metal
+    dishes: [any]
+    materials: [dark_metal]
+    for: pan
+    do: >-
+      In a dark or nonstick metal pan, lower the oven by 25°F or start checking about 10 minutes early.
+    why: Dark metal soaks up heat, so the bottom and edges brown fast.
+    sources:
+      - {name: Tasting Table, url: "https://www.tastingtable.com/1740597/when-to-use-glass-vs-metal-pans-bake"}
+      - {name: Food52, url: "https://food52.com/blog/19554-why-the-material-of-your-loaf-pan-matters-more-than-you-think"}
+  - id: pan-bundt
+    dishes: [cake, muffins_quick_bread]
+    pans: [bundt]
+    for: pan
+    do: >-
+      Brush every crease of the Bundt pan with shortening, then dust it with gluten-free flour and tap out the
+      rest. Cool the cake in the pan for 15 minutes, no longer, then turn it out.
+    why: Sugar glues a cooled cake into the creases.
+    sources:
+      - {name: Taste of Home, url: "https://www.tasteofhome.com/article/how-to-get-a-cake-out-of-a-bundt-pan/"}
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/recipes/gluten-free-almond-bundt-cake-recipe"}
+  - id: pan-cups
+    dishes: [cake, muffins_quick_bread, brownies_bars, cheesecake_custard, savory_main]
+    pans: [muffin-12, mini-24, jumbo-6, ramekin, mini-loaf]
+    for: pan
+    do: >-
+      Fill each cup about two-thirds full. Small portions bake much faster than a full pan, so start checking
+      early and give the new time.
+    why: Batter needs room to rise, and small cups heat through quickly.
+    sources:
+      - {name: Sally's Baking Addiction, url: "https://sallysbakingaddiction.com/cake-pan-sizes/"}
+      - {name: CIA Foodies, url: "https://ciafoodies.com/scaling-baking-recipes-up-and-down"}
+  - id: pan-wide-loaf
+    dishes: [yeast_bread]
+    pans: [loaf-9]
+    for: pan
+    do: >-
+      A 9 × 5-inch pan gives a lower loaf than an 8 1/2 × 4 1/2-inch one. Let the dough rise to about 1 inch
+      below the rim, not over it.
+    why: Wide pans give this soft dough less support.
+    sources:
+      - {name: America's Test Kitchen, url: "https://www.americastestkitchen.com/recipes/9006-gluten-free-classic-sandwich-bread"}
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/recipes/gluten-free-sandwich-bread-recipe"}
+
+  # Make it fancy
+  - id: fancy-brown-butter
+    dishes: [cookies, brownies_bars, cake, muffins_quick_bread, crumble_cobbler, pancakes_waffles, sauce_gravy_soup, fresh_pasta, pasta_dish]
+    for: fancy
+    do: >-
+      With dairy butter only: melt it over medium heat and swirl until it foams and the specks turn hazelnut
+      brown. Scrape every speck into the bowl. For baking, add 1 tbsp water per stick to replace what boiled off,
+      and chill it until soft but set if the recipe creams the butter.
+    why: Toasted milk solids taste of nuts and caramel.
+    sources:
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/blog/2020/01/08/brown-butter"}
+      - {name: Handle the Heat, url: "https://handletheheat.com/how-to-brown-butter/"}
+  - id: fancy-torched-meringue
+    dishes: [cake, pie_pastry, brownies_bars, cheesecake_custard, no_bake_dessert]
+    for: fancy
+    do: >-
+      Not for a vegan version. Whisk egg whites and sugar over barely simmering water until they reach 160°F and
+      feel smooth, then whip to stiff, glossy peaks. Pipe it on and brown it with a kitchen torch.
+    why: Heating the whites makes a stable, safe meringue that toasts beautifully.
+    sources:
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/recipes/swiss-meringue-recipe"}
+      - {name: Taste of Home, url: "https://www.tasteofhome.com/recipes/swiss-meringue-buttercream/"}
+  - id: fancy-tempered-chocolate
+    dishes: [cookies, brownies_bars, cake, choux, cheesecake_custard, no_bake_dessert]
+    for: fancy
+    do: >-
+      Melt dark chocolate to about 115°F. Stir in a quarter of its weight in finely chopped unmelted chocolate
+      until it cools to 88 to 90°F, and keep it there while you dip or spread. A smear on a knife should set
+      shiny within 5 minutes.
+    why: Tempered chocolate sets glossy and snaps.
+    sources:
+      - {name: King Arthur Baking, url: "https://www.kingarthurbaking.com/how-to-temper-chocolate"}
+      - {name: Callebaut, url: "https://www.callebaut.com/en/callebaut-chocolate-academy/tutorials/tempering/tempering-chocolate-with-callets"}
+  - id: fancy-reverse-sear
+    dishes: [savory_main]
+    styles: [steak_roast]
+    for: fancy
+    do: >-
+      For steaks and roasts at least 1 1/2 inches thick: roast on a rack at 250°F until the middle is 10 to 15°F
+      below the target, rest it for 5 to 10 minutes, then sear it in a smoking-hot cast-iron pan for about 1
+      minute a side. The safe target for whole cuts is 145°F.
+    why: Slow heat cooks it evenly, and the late sear gives a deep crust.
+    sources:
+      - {name: What's In The Pan, url: "https://whatsinthepan.com/reverse-sear-steak-method/"}
+      - {name: Omaha Steaks, url: "https://www.omahasteaks.com/blog/how-to-reverse-sear-a-steak/"}
