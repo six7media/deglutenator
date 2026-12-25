@@ -3,8 +3,8 @@ from typing import Any
 
 import pytest
 
-from deglutenfier.knowledge import Knowledge
-from deglutenfier.schemas import Analysis, Conversion
+from deglutenator.knowledge import Knowledge
+from deglutenator.schemas import Analysis, Conversion
 
 ROOT = Path(__file__).parent.parent
 

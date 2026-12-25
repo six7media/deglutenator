@@ -1,4 +1,4 @@
-# The Deglutenfier
+# The Deglutenator
 
 Paste a recipe or upload a photo of one. You get back a gluten-free version that works, and a vegan one if you
 switch that on. Every change is marked, with a short reason and its sources.
@@ -24,21 +24,24 @@ Recipes and photos aren't saved.
 You need Python 3.12 or newer, [uv](https://docs.astral.sh/uv/) and a ChatGPT Plus or Pro plan.
 
 ```sh
-git clone https://github.com/six7media/deglutenfier && cd deglutenfier
+git clone https://github.com/six7media/deglutenator && cd deglutenator
 uv sync
-DEGLUTENFIER_SETUP=1 DEGLUTENFIER_HTTP=1 uv run python -m deglutenfier
+DEGLUTENATOR_SETUP=1 DEGLUTENATOR_HTTP=1 uv run python -m deglutenator
 ```
 
 Open <http://127.0.0.1:8000>, set a password, then connect ChatGPT in Settings. The password encrypts your ChatGPT
-sign-in and can't be recovered. After setup, leave out `DEGLUTENFIER_SETUP=1`.
+sign-in and can't be recovered. After setup, leave out `DEGLUTENATOR_SETUP=1`.
 
 Each copy is for one person on their own plan. OpenAI's terms don't let you share your plan with visitors.
-`.env.example` lists every setting. To use a container, build the `Containerfile` and mount a volume at `/data`.
+`.env.example` lists every setting. Put your own name and
+contact in `footer.json`, or set its `mode` to `none`, and check that `src/deglutenator/templates/privacy.html` is
+true for your copy. To use a container, build the `Containerfile` and mount a volume at `/data`.
 
 ## Teach it your techniques
 
-Edit `knowledge/techniques.yml`, or point `DEGLUTENFIER_TECHNIQUES` at your own file, then restart. Your rules come
-before the published ones and can replace them. The file explains its format. Nobody can change it from the website.
+Edit `knowledge/techniques.yml`, or point `DEGLUTENATOR_TECHNIQUES` at your own file, then restart. Your rules come
+before the published ones and can replace them. The file explains its format. `knowledge/style.md` sets how
+finished recipes are written, in plain English. Nobody can change either from the website.
 
 After a change, use "Run the test recipes" in Settings. It converts the 20 recipes in `knowledge/test-recipes.yml`
 with vegan off and on, using your plan.

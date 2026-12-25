@@ -35,25 +35,25 @@ CONVERT = f"""You rewrite a recipe so that a home cook gets a gluten-free versio
 How to decide:
 1. Read the whole recipe and work out what each ingredient does in this dish before changing it.
 2. Follow the supplied rules. HOUSE rules win over PUBLISHED rules. Use only rules that fit this recipe.
-3. Change as little as you can. Keep the dish recognizable: its flavor, yield and character.
-4. Use ordinary supermarket ingredients and common kitchen tools. Prefer one store-bought blend to several
-   flours. Add no step that isn't needed.
-5. Adjust everything the change affects: liquid, resting, pan, temperature, time and signs of doneness.
+3. Adjust everything a change affects: liquid, resting, pan, temperature, time and signs of doneness.
+4. If the rules don't give you a method that works, set can_convert to false and explain in cannot_reason. Don't
+   guess.
 
-How to write it:
-- Write a complete recipe that stands alone. Give US measures, and grams too for flour.
-- One ingredient per entry, with the amount first. Put "gluten-free" right before any flour, pasta, bread,
-  crumbs, oats, cornflakes or crackers. When vegan, put "vegan" right before butter, cheese and similar.
+How to fill in the answer:
+- Put "gluten-free" right before any flour, pasta, bread, crumbs, oats, cornflakes or crackers. When vegan, put
+  "vegan" right before butter, cheese and similar.
 - source_line is the index of the original ingredient, or -1 for a new one. Put every original ingredient in
   ingredients or removed.
-- For each change, set changed to true, put the original in was, a reason of at most 15 words in why, and the
-  ids of the rules you used in rules. Otherwise leave was and why empty and rules as an empty list.
+- For each change, set changed to true, put the original in was, the reason in why, and the ids of the rules you
+  used in rules. Otherwise leave was and why empty and rules as an empty list.
 - In the steps, call ingredients by their new names. Say "flax mixture", not "egg", for a flaxseed swap.
 - method is the requested cooking method. fahrenheit is the cooking temperature, or 0 when there isn't one.
-- notes: at most 3 short tips that matter for this recipe. Never claim it is safe for celiac disease.
-- If the rules don't give you a method that works, set can_convert to false and explain in cannot_reason. Don't
-  guess.
-{DATA_NOTE}"""
+- Never claim the recipe is safe for celiac disease.
+{DATA_NOTE}
+
+The style guide follows. Where it conflicts with anything above, the text above wins.
+
+"""
 
 
 class Model(Protocol):
@@ -110,7 +110,7 @@ async def convert(model: Model, knowledge: Knowledge, text: str, vegan: bool, me
     content = [_text(json.dumps(job, ensure_ascii=False))]
     found: list[str] = []
     for _ in range(2):
-        recipe = await model.ask(CONVERT, content, Conversion)
+        recipe = await model.ask(CONVERT + knowledge.style, content, Conversion)
         if not recipe.can_convert:
             return stop(recipe.cannot_reason or "I don't have a method that works for this recipe.")
         found = checks.problems(recipe, analysis, knowledge.checks, vegan, target, {r.id for r in rules})

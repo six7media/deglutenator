@@ -15,8 +15,8 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from PIL import Image
 from starlette.testclient import TestClient
 
-from deglutenfier.app import Settings, create_app
-from deglutenfier.schemas import Transcript
+from deglutenator.app import Settings, create_app
+from deglutenator.schemas import Transcript
 
 from .conftest import ROOT, analysis, recipe
 
@@ -101,7 +101,13 @@ def openai() -> OpenAI:
 
 @pytest.fixture
 def site(tmp_path: Path, openai: OpenAI) -> Iterator[TestClient]:
-    settings = Settings(data=tmp_path, knowledge=ROOT / "knowledge", allow_setup=True, secure_cookie=False)
+    settings = Settings(
+        data=tmp_path,
+        knowledge=ROOT / "knowledge",
+        footer=ROOT / "footer.json",
+        allow_setup=True,
+        secure_cookie=False,
+    )
     http = httpx.AsyncClient(transport=httpx.MockTransport(openai))
     with TestClient(create_app(settings, http), headers=ORIGIN) as client:
         yield client
@@ -236,7 +242,7 @@ def test_an_expired_or_made_up_session_is_refused(site: TestClient) -> None:
     door = site.app.state.site.door  # type: ignore[attr-defined]
     door.sessions = dict.fromkeys(door.sessions, 0.0)
     assert "Your recipe" not in site.get("/").text
-    site.cookies.set("deglutenfier", "made-up")
+    site.cookies.set("deglutenator", "made-up")
     assert "Your recipe" not in site.get("/").text
 
 
@@ -246,3 +252,20 @@ def test_health_and_headers(site: TestClient) -> None:
     assert "default-src 'none'" in answer.headers["content-security-policy"]
     assert "noindex" in answer.headers["x-robots-tag"]
     assert site.get("/nope").status_code == 404
+
+
+def test_every_page_ends_with_the_footer_and_links_to_privacy(site: TestClient) -> None:
+    for path in ("/", "/nope", "/privacy/"):
+        page = site.get(path).text
+        assert page.count("data-site-footer") == 1
+        assert 'href="https://six7media.net/">six7 Media LLC</a>' in page
+        assert 'href="https://github.com/six7media/deglutenator">Free &amp; open-source GPLv3 project</a>' in page
+        assert 'href="/privacy/">Privacy</a>' in page
+    assert "<title>Privacy" in site.get("/privacy/").text
+
+
+def test_a_self_hoster_can_turn_the_footer_off(tmp_path: Path) -> None:
+    (tmp_path / "footer.json").write_text('{"mode": "none"}')
+    settings = Settings(data=tmp_path, knowledge=ROOT / "knowledge", footer=tmp_path / "footer.json")
+    with TestClient(create_app(settings)) as client:
+        assert "data-site-footer" not in client.get("/").text

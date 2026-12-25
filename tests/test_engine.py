@@ -3,9 +3,9 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from deglutenfier import engine
-from deglutenfier.knowledge import Knowledge
-from deglutenfier.schemas import Result
+from deglutenator import engine
+from deglutenator.knowledge import Knowledge
+from deglutenator.schemas import Result
 
 from .conftest import GOOD, analysis, item, recipe
 
@@ -16,9 +16,11 @@ class Fake:
     def __init__(self, *answers: BaseModel) -> None:
         self.answers = list(answers)
         self.asked: list[list[dict[str, str]]] = []
+        self.told: list[str] = []
 
     async def ask(self, instructions: str, content: list[dict[str, str]], answer: type[Any]) -> Any:
         self.asked.append(content)
+        self.told.append(instructions)
         got = self.answers.pop(0)
         assert isinstance(got, answer)
         return got
@@ -58,3 +60,9 @@ def test_it_declines_instead_of_guessing(knowledge: Knowledge) -> None:
 def test_text_problems_are_caught_before_any_request(knowledge: Knowledge) -> None:
     for text in ("  ", "x" * 12_001, "[unclear] cups flour"):
         assert not run(knowledge, Fake(), text=text).ok
+
+
+def test_the_style_guide_reaches_the_ai(knowledge: Knowledge) -> None:
+    model = Fake(analysis(), recipe())
+    run(knowledge, model)
+    assert "amount first" in knowledge.style and model.told[1].endswith(knowledge.style)

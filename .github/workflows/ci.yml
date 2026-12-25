@@ -21,9 +21,9 @@ jobs:
       - name: The container answers, and isn't root
         run: |
           set -eux
-          podman build -t deglutenfier .
+          podman build -t deglutenator .
           podman run -d --name app -p 127.0.0.1:20000:20000 -e PORT=20000 -e LINDBLUM_DATA=/data \
-            -v app-data:/data --read-only --cap-drop=all --security-opt no-new-privileges --memory=1g deglutenfier
+            -v app-data:/data --read-only --cap-drop=all --security-opt no-new-privileges --memory=1g deglutenator
           curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:20000/healthz
           curl -fsS http://127.0.0.1:20000/ | grep -q 'Not set up yet'
           test "$(podman exec app id -u)" != 0

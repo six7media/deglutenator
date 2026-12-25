@@ -10,10 +10,13 @@ FROM docker.io/library/python:3.12-slim-trixie@sha256:d348349087e79cfc52b4a3eda3
 WORKDIR /app
 COPY --from=build /app/.venv .venv
 COPY knowledge knowledge
+COPY footer.json ./
+# The footer shows the day the site last changed, in Central time.
+RUN TZ=CST6CDT,M3.2.0,M11.1.0 date +%F > updated.txt
 RUN useradd --uid 10001 --no-create-home cook && mkdir /data && chown cook /data
 ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
-    HOST=0.0.0.0 PORT=8000 DEGLUTENFIER_DATA=/data DEGLUTENFIER_KNOWLEDGE=/app/knowledge
+    HOST=0.0.0.0 PORT=8000 DEGLUTENATOR_DATA=/data DEGLUTENATOR_KNOWLEDGE=/app/knowledge
 USER cook
 VOLUME /data
 EXPOSE 8000
-CMD ["python", "-m", "deglutenfier"]
+CMD ["python", "-m", "deglutenator"]

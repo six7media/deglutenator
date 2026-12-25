@@ -18,7 +18,7 @@
 <label class="switch"><input type="checkbox" role="switch" name="vegan"{% if vegan %} checked{% endif %}><span class="track" aria-hidden="true"></span><span>Make it vegan too</span></label>
 <label for="method">Cook it in</label>
 <select id="method" name="method"><option value="same">Same as the recipe</option>{% for value, label in methods.items() %}<option value="{{ value }}"{% if method == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-<button class="go" id="go" data-busy="Working on it">Deglutenfy it</button>
+<button class="go" id="go" data-busy="Working on it">Deglutenate it</button>
 <p class="busy" role="status" id="busy"></p>
 </form>
 {% if result and result.ok %}{% set r = result.recipe %}

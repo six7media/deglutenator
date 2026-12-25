@@ -2,8 +2,8 @@ from typing import Any
 
 import pytest
 
-from deglutenfier import checks
-from deglutenfier.knowledge import Knowledge
+from deglutenator import checks
+from deglutenator.knowledge import Knowledge
 
 from .conftest import GOOD, analysis, item, recipe, step
 

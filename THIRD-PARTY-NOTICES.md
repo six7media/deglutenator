@@ -32,7 +32,7 @@ The website includes Latin subsets of two fonts under the SIL Open Font License 
 
 | Font | Source | SHA-256 |
 |---|---|---|
-| `src/deglutenfier/static/fonts/Handjet.woff2` | https://fonts.google.com/specimen/Handjet | dd94270aafa8f8260843dd3f8c5ec2a26e9384056a35bd720b02b0aa8c1156fa |
-| `src/deglutenfier/static/fonts/Overpass.woff2` | https://fonts.google.com/specimen/Overpass | 29217ef8adef5f6c059feb461bdb029348205fc233dc9b6ca8604b0d068ac086 |
+| `src/deglutenator/static/fonts/Handjet.woff2` | https://fonts.google.com/specimen/Handjet | dd94270aafa8f8260843dd3f8c5ec2a26e9384056a35bd720b02b0aa8c1156fa |
+| `src/deglutenator/static/fonts/Overpass.woff2` | https://fonts.google.com/specimen/Overpass | 29217ef8adef5f6c059feb461bdb029348205fc233dc9b6ca8604b0d068ac086 |
 
 The muffin mark was drawn for this project.

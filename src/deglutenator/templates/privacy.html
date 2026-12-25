@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Privacy: The Deglutenator{% endblock %}
+{% block main %}
+<section class="panel narrow">
+<h1>Privacy</h1>
+<p>This is a private app for one person, its owner. There are no ads, analytics or tracking, and we don't keep a record of visits.</p>
+<h2>If you're visiting</h2>
+<p>You can only see the sign-in page. If someone enters a wrong password, the app keeps their network address in memory to slow down guessing. It's gone when the app restarts.</p>
+<h2>If you're the owner</h2>
+<ul>
+<li><strong>Recipes and photos</strong> are sent to OpenAI to be read and converted. The app doesn't save them, and it removes a photo's location and other hidden details before sending it. <a href="https://openai.com/policies/privacy-policy/" rel="noreferrer">OpenAI's privacy policy</a> covers what happens there.</li>
+<li><strong>Your ChatGPT sign-in and email address</strong> are kept in one encrypted file, which only your password opens. Backups include that file.</li>
+<li><strong>One cookie</strong> keeps you signed in for up to 30 days.</li>
+</ul>
+<h2>Removing it</h2>
+<p>Disconnect ChatGPT in Settings to end the app's access and delete the sign-in. Your email address stays in the encrypted file until the app's data is deleted.</p>
+{% if footer %}<p>Questions? Write to <a href="mailto:{{ footer.contact }}">{{ footer.contact }}</a>.</p>{% endif %}
+</section>
+{% endblock %}

@@ -75,6 +75,8 @@ details { margin-top: 18px; }
 summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; text-decoration: underline; }
 code { overflow-wrap: anywhere; }
 footer { border-top: 3px solid var(--line); padding-block: 12px; font-size: 1rem; }
+.site-footer-standard p { margin-block: 4px; }
+.dot { margin-inline-end: 0.3em; }
 @media (max-width: 760px) {
   .wrap { padding-inline: 16px; }
   .columns { grid-template-columns: minmax(0, 1fr); }
