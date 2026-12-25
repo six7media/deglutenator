@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Privacy: The Deglutenator{% endblock %}
+{% block main %}
+<section class="panel narrow">
+<h1>Privacy</h1>
+<p>The Deglutenator is run by <a href="{{ footer.company_url }}">{{ footer.company }}</a>. It has no ads or tracking.</p>
+<h2>Recipes and photos</h2>
+<p>We don't save them. The text or photo you send goes to OpenAI, which does the conversion under the connected ChatGPT account's own terms and settings. We ask OpenAI not to store the request.</p>
+<h2>Password and ChatGPT sign-in</h2>
+<p>The sign-in and its email address are kept on our server, encrypted with the owner's password. The password itself isn't kept. Disconnecting ChatGPT in Settings deletes the sign-in.</p>
+<h2>Cookies and visits</h2>
+<p>One cookie keeps you signed in for up to 30 days. After a wrong password, we remember your internet address until the next correct one or a restart, to slow down guessing.</p>
+<h2>Email</h2>
+<p>If you write to <a href="mailto:{{ footer.contact }}">{{ footer.contact }}</a>, we use your address and message only to reply.</p>
+</section>
+{% endblock %}

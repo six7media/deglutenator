@@ -19,6 +19,10 @@
 </header>
 <main id="main" class="wrap">{% block main %}{% endblock %}</main>
 <footer><div class="wrap"><p>Always read labels. This app can't promise that a dish is safe for celiac disease.</p>
-<p><a href="https://github.com/six7media/deglutenator">Source code</a>, GPL-3.0-or-later</p></div></footer>
+<div class="standard" data-site-footer>
+<p>© {{ footer.updated.year }} <a href="{{ footer.company_url }}">{{ footer.company }}</a> <span class="dot">·</span> {{ footer.day }}</p>
+<p>{% for name, url in footer.repositories %}{% if loop.first %}<a href="{{ url }}">{{ footer.license }}</a>{% else %}, <a href="{{ url }}">{{ name }}</a>{% endif %}{% else %}{{ footer.license }}{% endfor %}</p>
+<p><a href="mailto:{{ footer.contact }}">{{ footer.contact }}</a> <span class="dot">·</span> <a href="{{ footer.privacy }}">Privacy</a></p>
+</div></div></footer>
 </body>
 </html>
