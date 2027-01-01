@@ -1,5 +1,6 @@
 """The tools for other people's AI, called over HTTP the way ChatGPT and Claude call them."""
 
+import re
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -10,10 +11,11 @@ import pytest
 from starlette.testclient import TestClient
 
 from deglutenator import plain
-from deglutenator.agents import EACH, MAX_BODY, MAX_LINE
+from deglutenator.agents import EACH, MAX_BODY, MAX_LINE, SKILLS
 from deglutenator.app import Settings, create_app
 from deglutenator.schemas import Result
 from deglutenator.visitors import WINDOW, Limit
+from deglutenator.wishes import Wishes
 
 from .conftest import GOOD, ROOT, analysis, item, recipe, step
 
@@ -25,6 +27,14 @@ def site(tmp_path: Path) -> Iterator[TestClient]:
     """A site nobody has set up, so there is no password, sign-in or AI behind it."""
     with TestClient(create_app(Settings(data=tmp_path, knowledge=ROOT / "knowledge")), headers=ACCEPT) as client:
         yield client
+
+
+def ask_2026(site: TestClient, method: str, name: str = "", **params: Any) -> Any:
+    """One request in the protocol version that carries skills."""
+    who = {"protocolVersion": "2026-07-28", "clientInfo": {"name": "t", "version": "1"}, "clientCapabilities": {}}
+    meta = {f"io.modelcontextprotocol/{key}": value for key, value in who.items()}
+    headers = {"mcp-protocol-version": "2026-07-28", "mcp-method": method, **({"mcp-name": name} if name else {})}
+    return post(site, method, headers, _meta=meta, **params).json()["result"]
 
 
 def post(site: TestClient, method: str, headers: dict[str, str] | None = None, **params: Any) -> Any:
@@ -64,6 +74,26 @@ def test_a_recipe_goes_from_the_rules_to_a_checked_version(site: TestClient, tmp
     assert "King Arthur Baking](https://" in shown and "Always read labels" in shown
     assert not list(tmp_path.iterdir())
     assert "two recipe tools" in site.get("/privacy/").text
+
+
+def test_an_assistant_with_notes_about_its_cook_finds_the_skill(site: TestClient) -> None:
+    found = ask_2026(site, "server/discover")
+    assert "io.modelcontextprotocol/skills" in found["capabilities"]["extensions"]
+    assert "Never send the notes" in found["instructions"]
+    [skill] = ask_2026(site, "skills/list")["skills"]
+    assert skill["frontmatter"]["name"] == "convert-recipe"
+    [page] = ask_2026(site, "resources/read", name=skill["uri"], uri=skill["uri"])["contents"]
+    assert page["text"] == (SKILLS / "convert-recipe" / "SKILL.md").read_text()
+
+
+def test_the_skill_names_things_that_exist(site: TestClient) -> None:
+    """The skill, the verdict and the recipe are written in three places, so keep their words the same."""
+    skill = (SKILLS / "convert-recipe" / "SKILL.md").read_text()
+    written = (ROOT / "src" / "deglutenator" / "plain.py").read_text()
+    for section in ("Better choices", "Left out", "Where these changes come from"):
+        assert section in skill and section in written and section in check(site)
+    rows = [line for line in skill.splitlines() if line.endswith("in wishes |")]
+    assert rows and {wish for row in rows for wish in re.findall(r"`(\w+)`", row)} <= set(Wishes.model_fields)
 
 
 def test_a_recipe_that_fails_is_not_handed_back(site: TestClient) -> None:
