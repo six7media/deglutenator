@@ -27,12 +27,15 @@ from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
 from . import amounts, engine, footer, images
+from .agents import PATH as AGENT_PATH
+from .agents import Agents
 from .chatgpt import ChatGPT, ChatGPTError
 from .knowledge import METHODS, Knowledge
 from .pans import MATERIAL_NAMES
 from .schemas import Result, Step
 from .trials import CUT_OFF, Trials
 from .vault import MIN_PASSWORD, Vault, WrongPassword
+from .visitors import visitor_of
 from .wishes import Wishes
 
 HERE = Path(__file__).parent
@@ -82,6 +85,7 @@ class Settings:
     techniques: Path | None = None
     footer: Path = Path("footer.json")
     allow_setup: bool = False
+    agents: bool = True
     secure_cookie: bool = True
     model: str = ""
 
@@ -95,6 +99,7 @@ class Settings:
             techniques=Path(techniques) if techniques else None,
             footer=Path(env("DEGLUTENATOR_FOOTER") or "footer.json"),
             allow_setup=env("DEGLUTENATOR_SETUP") == "1",
+            agents=env("DEGLUTENATOR_AGENTS") != "0",
             secure_cookie=env("DEGLUTENATOR_HTTP") != "1",
             model=env("DEGLUTENATOR_MODEL", ""),
         )
@@ -134,17 +139,13 @@ class Door:
             self.failures.pop(next(iter(self.failures)))
 
 
-def visitor_of(request: Request) -> str:
-    """The address the nearest proxy saw. Earlier entries in the header can be made up, so they're ignored."""
-    forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
-    return forwarded or (request.client.host if request.client else "")
-
-
 class Guard(BaseHTTPMiddleware):
     """Security headers on every answer; size and same-site checks on every form."""
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
-        refusal = self._refuse(request) if request.method == "POST" else None
+        # The agent tools have no form, cookie or upload, so they bring their own checks.
+        form = request.method == "POST" and request.url.path != AGENT_PATH
+        refusal = self._refuse(request) if form else None
         response = refusal or await call_next(request)
         response.headers.update(HEADERS)
         if not request.url.path.startswith("/static/"):
@@ -192,6 +193,7 @@ class Site:
             "connected": self.chatgpt.connected,
             "testing": self.trials.running,
             "footer": self.footer,
+            "agents": self.settings.agents,
         }
         return templates.TemplateResponse(request, page, {**shared, **values}, status_code=status)
 
@@ -352,10 +354,12 @@ class Site:
 
 def create_app(settings: Settings | None = None, http: httpx.AsyncClient | None = None) -> Starlette:
     site = Site(settings or Settings.from_env(), http)
+    agents = Agents(site.knowledge) if site.settings.agents else None
 
     @contextlib.asynccontextmanager
     async def lifespan(app: Starlette) -> AsyncIterator[None]:
-        yield
+        async with agents.running() if agents else contextlib.nullcontext():
+            yield
         site.trials.stop(CUT_OFF)
         await site.http.aclose()
 
@@ -374,6 +378,7 @@ def create_app(settings: Settings | None = None, http: httpx.AsyncClient | None 
             Route("/privacy/", site.privacy),
             Route("/healthz", site.health),
             Mount("/static", StaticFiles(directory=HERE / "static")),
+            *([Route(AGENT_PATH, agents)] if agents else []),
         ],
         middleware=[Middleware(Guard)],
         exception_handlers={404: site.missing},

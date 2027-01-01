@@ -22,6 +22,38 @@ Need = Literal[
 ]
 Method = Literal["oven", "air_fryer", "stovetop", "slow_cooker", "none"]
 
+# What to put in each field of an Analysis, for whichever AI fills it in.
+MEANINGS = {
+    "dish": """\
+the closest category. Bread and rolls raised with yeast are yeast_bread. Homemade noodles are
+  fresh_pasta. Anything baked in a dish with a sauce or custard is casserole. Food dipped in wet batter and fried
+  is battered_fried, and crumb or flour coatings are breaded_fried. Cornbread and baked doughnuts are
+  muffins_quick_bread. Yeast doughnuts, croissants and laminated doughs are other. A savory dish that fits nothing
+  else is savory_main.""",
+    "styles": """\
+every finer kind that clearly applies, or an empty list. make_ahead only when the recipe is meant to be
+  frozen. filled_rolls for a yeast dough rolled around a filling, such as cinnamon rolls. single_crust when a pie
+  or tart has no top crust.""",
+    "needs": """\
+what matters in this recipe. flour_structure when wheat flour builds the baked item, thickener when it
+  only thickens a liquid, breading when it coats food, pasta for dried pasta, hidden_gluten for soy sauce, malt,
+  beer and similar. eggs, dairy, meat (fish too) and oats whenever the recipe has any.""",
+    "method": "the main way it is cooked. oven_fahrenheit: the oven temperature in °F, or 0.",
+    "eggs_are_the_structure": """\
+true for angel food cake, souffle, custard, quiche, meringue, choux, fresh egg pasta and
+  similar.""",
+    "ingredients": "every ingredient line, in order, one item each, copied as written.",
+    "servings": """\
+how many people it feeds. pieces: how many countable pieces it makes, such as 12 muffins or 1 loaf, or
+  0 when it is portioned from a dish. piece_name: the plural name of those pieces. Estimate anything it doesn't
+  say.""",
+    "pan": 'the id from PANS closest to the pan the recipe uses, or "" when there is none or nothing is close.',
+    "pan_count": "how many of that pan the recipe uses at once, such as 2 for a two-layer cake. Otherwise 1.",
+    "volume_cups": """\
+the total volume, in US cups, of the batter, dough or filling that goes into the pans or pot, before
+  cooking. Work it out from the ingredients.""",
+}
+
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
