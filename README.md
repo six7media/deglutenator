@@ -31,6 +31,10 @@ to outside tools. They need no password, and the assistant does the writing on i
 - **Get the rules** returns the tested rules, size, pan and brands for a dish, and a guide to writing the recipe.
 - **Check a recipe** runs the same checks as the website. It returns what to fix, or the finished recipe.
 
+A skill beside them, `src/deglutenator/skills/convert-recipe/SKILL.md`, is for an assistant that holds notes about the
+person it works for. It says which notes to use, what never to send, and what can be restyled. Assistants that don't
+load skills get the short version in the server's instructions.
+
 The tools work from the knowledge base alone and can't reach your ChatGPT sign-in. They save nothing. Each address
 gets 60 requests a minute, and everyone together gets 300. Set `DEGLUTENATOR_AGENTS=0` to switch them off.
 
