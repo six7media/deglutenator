@@ -1,24 +1,40 @@
 """What the cook asked for, apart from the recipe itself."""
 
 from collections.abc import Mapping
-from typing import Any, Literal, get_args
+from typing import Any, Literal, Self, get_args
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Size = Literal["same", "half", "double", "triple", "servings", "pieces"]
+Cooking = Literal["same", "oven", "air_fryer", "stovetop", "slow_cooker"]
 Material = Literal["any", "light_metal", "dark_metal", "glass", "silicone", "cast_iron"]
 TIMES = {"same": 1.0, "half": 0.5, "double": 2.0, "triple": 3.0}
 
 
 class Wishes(BaseModel):
+    """The cook's own choices. Leave out anything the cook didn't ask for."""
+
+    model_config = ConfigDict(extra="forbid")
     vegan: bool = False
-    fancy: bool = False
-    method: str = "same"
-    size: Size = "same"
-    count: int = 0
-    pan: str = "same"  # "same", "other", or the id of a pan in pans.yml
-    pan_other: str = ""
+    fancy: bool = Field(default=False, description="Bold flavors, advanced techniques and special tools.")
+    method: Cooking = "same"
+    size: Size = Field(default="same", description="For servings or pieces, give the number in count.")
+    count: int = Field(default=0, ge=0, le=999)
+    pan: str = Field(
+        default="same", max_length=80, description='"same", the id of a pan, or "other" with pan_other.'
+    )
+    pan_other: str = Field(
+        default="", max_length=80, description="A dish that isn't in the list, in the cook's words."
+    )
     material: Material = "any"
+
+    @model_validator(mode="after")
+    def _complete(self) -> Self:
+        if self.size not in TIMES and not self.count:
+            raise ValueError(f"Say how many {self.size} in count.")
+        if self.pan == "other" and not self.pan_other:
+            raise ValueError("Describe the dish in pan_other.")
+        return self
 
     @classmethod
     def from_form(cls, form: Mapping[str, Any], methods: tuple[str, ...], pans: set[str]) -> "Wishes":
